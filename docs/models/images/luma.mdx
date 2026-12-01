@@ -1,0 +1,21 @@
+---
+title: "Luma（Uni）"
+description: "模型 ID、支持任务、尺寸与参考图限制。"
+---
+
+<span id="luma（uni）" />
+
+[← 生图模型目录](/models/images/overview) · [通用接口](/api/images) · [任务示例](/guides/images/text-to-image)
+
+
+<p className="nl-table-hint">表格可横向滚动，查看完整模型 ID 与参数。</p>
+<div className="nl-model-spec" role="region" aria-label="模型参数表" tabIndex="0">
+
+| 模型 ID | 支持任务 / 参考图 | `aspect_ratio` |
+|---|---|---|
+| `uni-1-max`<br/>`uni-1` | 文生图、参考图生图（`image_ref`）、融合<br/>参考图 0~8 张 | `3:1`、`2:1`、`16:9`、`3:2`、`1:1`、`2:3`、`9:16`、`1:2`、`1:3` |
+| `uni-1-max-edit`<br/>`uni-1-edit` | 编辑<br/>参考图 1 张（必传） | 同上 |
+
+</div>
+
+本系列不支持 `size`，无需传 `n`。

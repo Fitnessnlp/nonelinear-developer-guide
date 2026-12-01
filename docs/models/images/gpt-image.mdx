@@ -1,0 +1,47 @@
+---
+title: "OpenAI GPT Image / DALL·E"
+description: "模型 ID、支持任务、尺寸与参考图限制。"
+---
+
+<span id="openai-gpt-image-/-dall·e" />
+
+[← 生图模型目录](/models/images/overview) · [通用接口](/api/images) · [任务示例](/guides/images/text-to-image)
+
+
+<p className="nl-table-hint">表格可横向滚动，查看完整模型 ID 与参数。</p>
+<div className="nl-model-spec" role="region" aria-label="模型参数表" tabIndex="0">
+
+| 模型 ID | 支持任务 / 参考图 | `size` | `n` |
+|---|---|---|---|
+| `gpt-image-2` | 文生图、编辑、融合、透明背景<br/>参考图 0~16 张 | 满足约束的任意尺寸，默认 `auto`，见下方说明 | 1~10，默认 1 |
+| `gpt-image-1.5-high`<br/>`gpt-image-1.5-medium`<br/>`gpt-image-1.5-low` | 文生图、编辑、融合<br/>参考图 0~16 张 | `1024x1024`、`1536x1024`、`1024x1536`、`auto` | 1~10，默认 1 |
+| `gpt-image-1-high`<br/>`gpt-image-1-medium`<br/>`gpt-image-1-low` | 文生图、编辑、融合<br/>参考图 0~16 张 | `1024x1024`、`1536x1024`、`1024x1536`、`auto` | 1~10，默认 1 |
+| `gpt-image-1-mini-high`<br/>`gpt-image-1-mini-medium`<br/>`gpt-image-1-mini-low` | 文生图、编辑、融合<br/>参考图 0~16 张 | `1024x1024`、`1536x1024`、`1024x1536`、`auto` | 1~10，默认 1 |
+| `dall-e-3-hd`<br/>`dall-e-3-standard` | 文生图 | `1024x1024`、`1792x1024`、`1024x1792` | 1 |
+| `dall-e-2` | 文生图 | `256x256`、`512x512`、`1024x1024` | 1~10，默认 1 |
+
+</div>
+
+本系列不支持 `aspect_ratio`。
+
+**`gpt-image-2` 的尺寸**
+
+`size` 可传满足以下全部约束的任意分辨率，方图通常生成最快：
+
+- 宽和高都是 `16` 的倍数，最大边长不超过 `3840`
+- 长边与短边之比不超过 `3:1`
+- 总像素在 `655360` 到 `8294400` 之间
+
+常用值：`1024x1024`（方图）、`1536x1024`（横图）、`1024x1536`（竖图）、`2048x2048`（2K 方图）、`2048x1152`（2K 横图）、`3840x2160`（4K 横图）、`2160x3840`（4K 竖图）、`auto`（默认）。
+
+其他可直接使用的尺寸：`832x1248`、`1248x832`、`864x1184`、`1184x864`、`896x1152`、`1152x896`、`768x1344`、`1344x768`、`1792x1024`、`1024x1792`。
+
+**`gpt-image-2` 独有参数**
+
+以下参数只适用于 `gpt-image-2`，与 `model`、`prompt` 放在同一层；切换到其他模型时请删除。
+
+| 参数 | 可选值 | 说明 |
+|---|---|---|
+| `quality` | `low`、`medium`、`high`、`auto`（默认） | 渲染质量。`low` 最快，适合草稿；`high` 适合成品。档位越高，耗时和费用通常越高。 |
+| `background` | `auto`（默认）、`opaque`、`transparent` | 背景类型。`transparent` 生成带透明通道的图片，用法见[透明背景](/guides/images/transparent#透明背景)。 |
+| `output_format` | 例如 `png` | 输出格式。生成透明背景时必须使用 `png`。 |

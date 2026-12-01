@@ -1,0 +1,32 @@
+---
+title: "阿里 Qwen（通义千问）"
+description: "模型 ID、支持任务、尺寸与参考图限制。"
+---
+
+<span id="阿里-qwen（通义千问）" />
+
+[← 生图模型目录](/models/images/overview) · [通用接口](/api/images) · [任务示例](/guides/images/text-to-image)
+
+
+<p className="nl-table-hint">表格可横向滚动，查看完整模型 ID 与参数。</p>
+<div className="nl-model-spec" role="region" aria-label="模型参数表" tabIndex="0">
+
+| 模型 ID | 支持任务 / 参考图 | `size` | `n` |
+|---|---|---|---|
+| `qwen-image-3.0-pro`<br/>`qwen-image-3.0`<br/>`qwen-image-2.0-pro`<br/>`qwen-image-2.0` | 文生图、编辑、融合<br/>参考图 0~3 张 | 总像素在 `512*512` 到 `2048*2048` 之间，例如 `1024*1536`。编辑时默认与输入图一致（多图时取最后一张） | 1~6，默认 1 |
+| `qwen-image-max`<br/>`qwen-image-plus` | 文生图 | `1664*928`、`1472*1104`、`1328*1328`、`1104*1472`、`928*1664`，默认 `1664*928` | 1 |
+| `Qwen-Image` | 文生图 | `1328x1328`、`1664x928`、`928x1664`、`1472x1140`、`1140x1472`、`1584x1056`、`1056x1584` | 1 |
+| `qwen-image-edit-max`<br/>`qwen-image-edit-plus` | 编辑、融合<br/>参考图 1~3 张 | 宽、高均在 512~2048 px | 1~6，默认 1 |
+| `Qwen-Image-Edit` | 编辑<br/>参考图 1~3 张 | — | 1 |
+| `qwen-mt-image` | 图片翻译<br/>参考图必传 | — | — |
+
+</div>
+
+本系列不支持 `aspect_ratio`。
+
+- `qwen-image-3.0` 额外支持 `prompt_extend`、`negative_prompt`、`seed`、`watermark`；`qwen-image-3.0-pro` 在此基础上还支持 `prompt_extend_mode`、`enable_thinking`。
+- `qwen-mt-image` 将图片中的文字翻译为目标语言，支持中文、英文与其他语种互译，不支持两种非中英语种之间直接互译（如日语译韩语），见[支持的语种](https://help.aliyun.com/zh/model-studio/qwen-mt-image-api?mode=pure#d2aa4b03d2kco)。
+
+<Note>
+`qwen-image-2.0`、`qwen-image-2.0-pro`、`qwen-image-3.0`、`qwen-image-3.0-pro` 传 `n` 大于 1 时，可能只返回 1 张图片。请以响应中 `data` 的实际长度为准。
+</Note>

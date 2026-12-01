@@ -1,0 +1,45 @@
+---
+title: "生图模型目录"
+description: "按系列查询模型参数，按任务找到可运行示例。"
+---
+
+
+所有系列通过 NoneLinear 图像生成接口调用，但尺寸、参考图和生成张数的规则不同。请原样复制模型 ID，实时可用性见[模型广场](https://nonelinear.com.cn/static/models.html)。
+
+<div className="nl-search-callout"><span>知道模型名称？</span><button type="button" data-doc-search="true">搜索模型 ID 或 Nano Banana 等别名</button></div>
+
+## 你想完成什么
+
+<div className="nl-grid">
+<a className="nl-card" href="/guides/images/text-to-image"><span className="nl-card-title">文生图<span aria-hidden="true"> ↗</span></span><span className="nl-card-desc">查看输入要求与独立代码示例。</span></a>
+<a className="nl-card" href="/guides/images/image-edit"><span className="nl-card-title">图片编辑<span aria-hidden="true"> ↗</span></span><span className="nl-card-desc">查看输入要求与独立代码示例。</span></a>
+<a className="nl-card" href="/guides/images/multi-image"><span className="nl-card-title">多图融合<span aria-hidden="true"> ↗</span></span><span className="nl-card-desc">查看输入要求与独立代码示例。</span></a>
+<a className="nl-card" href="/guides/images/transparent"><span className="nl-card-title">透明背景<span aria-hidden="true"> ↗</span></span><span className="nl-card-desc">查看输入要求与独立代码示例。</span></a>
+<a className="nl-card" href="/guides/images/sequential"><span className="nl-card-title">组图<span aria-hidden="true"> ↗</span></span><span className="nl-card-desc">查看输入要求与独立代码示例。</span></a>
+</div>
+
+## 按模型系列查参数
+
+<div className="nl-grid">
+<a className="nl-card" href="/models/images/gpt-image"><span className="nl-card-title">OpenAI GPT Image / DALL·E<span aria-hidden="true"> ↗</span></span><span className="nl-card-desc">查询模型 ID、支持任务及尺寸参数。</span></a>
+<a className="nl-card" href="/models/images/gemini"><span className="nl-card-title">Google Gemini（Nano Banana）/ Imagen<span aria-hidden="true"> ↗</span></span><span className="nl-card-desc">查询模型 ID、支持任务及尺寸参数。</span></a>
+<a className="nl-card" href="/models/images/seedream"><span className="nl-card-title">豆包 Seedream<span aria-hidden="true"> ↗</span></span><span className="nl-card-desc">查询模型 ID、支持任务及尺寸参数。</span></a>
+<a className="nl-card" href="/models/images/qwen"><span className="nl-card-title">阿里 Qwen（通义千问）<span aria-hidden="true"> ↗</span></span><span className="nl-card-desc">查询模型 ID、支持任务及尺寸参数。</span></a>
+<a className="nl-card" href="/models/images/wan"><span className="nl-card-title">阿里 Wan（通义万相）<span aria-hidden="true"> ↗</span></span><span className="nl-card-desc">查询模型 ID、支持任务及尺寸参数。</span></a>
+<a className="nl-card" href="/models/images/kling"><span className="nl-card-title">快手 Kling（可灵）/ Kolors<span aria-hidden="true"> ↗</span></span><span className="nl-card-desc">查询模型 ID、支持任务及尺寸参数。</span></a>
+<a className="nl-card" href="/models/images/glm"><span className="nl-card-title">智谱 GLM / CogView<span aria-hidden="true"> ↗</span></span><span className="nl-card-desc">查询模型 ID、支持任务及尺寸参数。</span></a>
+<a className="nl-card" href="/models/images/minimax"><span className="nl-card-title">MiniMax<span aria-hidden="true"> ↗</span></span><span className="nl-card-desc">查询模型 ID、支持任务及尺寸参数。</span></a>
+<a className="nl-card" href="/models/images/flux"><span className="nl-card-title">FLUX<span aria-hidden="true"> ↗</span></span><span className="nl-card-desc">查询模型 ID、支持任务及尺寸参数。</span></a>
+<a className="nl-card" href="/models/images/riverflow"><span className="nl-card-title">Riverflow<span aria-hidden="true"> ↗</span></span><span className="nl-card-desc">查询模型 ID、支持任务及尺寸参数。</span></a>
+<a className="nl-card" href="/models/images/stability"><span className="nl-card-title">Stability（Stable Diffusion）<span aria-hidden="true"> ↗</span></span><span className="nl-card-desc">查询模型 ID、支持任务及尺寸参数。</span></a>
+<a className="nl-card" href="/models/images/step"><span className="nl-card-title">阶跃星辰 Step<span aria-hidden="true"> ↗</span></span><span className="nl-card-desc">查询模型 ID、支持任务及尺寸参数。</span></a>
+<a className="nl-card" href="/models/images/vidu"><span className="nl-card-title">Vidu<span aria-hidden="true"> ↗</span></span><span className="nl-card-desc">查询模型 ID、支持任务及尺寸参数。</span></a>
+<a className="nl-card" href="/models/images/luma"><span className="nl-card-title">Luma（Uni）<span aria-hidden="true"> ↗</span></span><span className="nl-card-desc">查询模型 ID、支持任务及尺寸参数。</span></a>
+<a className="nl-card" href="/models/images/reve"><span className="nl-card-title">Reve<span aria-hidden="true"> ↗</span></span><span className="nl-card-desc">查询模型 ID、支持任务及尺寸参数。</span></a>
+</div>
+
+## 参数阅读约定
+
+`size` 可能是像素或档位；`aspect_ratio` 表示画面比例。大小写及 `x` / `*` 的写法按系列页原样使用。
+
+“参考图”表示编辑或融合可传入的数量；标注必传时至少提供一张。表中的省略项和“不支持”不应自行补成默认值。调用方法见[图像接口](/api/images)，问题见[生图排障](/faqs/images)。

@@ -1,0 +1,68 @@
+---
+title: "Google Gemini（Nano Banana）/ Imagen"
+description: "模型 ID、支持任务、尺寸与参考图限制。"
+---
+
+<span id="google-gemini（nano-banana）/-imagen" />
+
+[← 生图模型目录](/models/images/overview) · [通用接口](/api/images) · [任务示例](/guides/images/text-to-image)
+
+
+<p className="nl-table-hint">表格可横向滚动，查看完整模型 ID 与参数。</p>
+<div className="nl-model-spec" role="region" aria-label="模型参数表" tabIndex="0">
+
+| 模型 ID | 支持任务 / 参考图 | `size` | `aspect_ratio` | `n` |
+|---|---|---|---|---|
+| `gemini-3.1-flash-image-preview`<br/>（Nano Banana 2） | 文生图、编辑、融合<br/>参考图 0~14 张（高保真最多 5 张） | `512`、`1K`、`2K`、`4K` | `1:1`、`1:4`、`1:8`、`2:3`、`3:2`、`3:4`、`4:1`、`4:3`、`4:5`、`5:4`、`8:1`、`9:16`、`16:9`、`21:9`，默认 `1:1` | — |
+| `gemini-3-pro-image-preview`<br/>（Nano Banana Pro） | 文生图、编辑、融合<br/>参考图 0~14 张（高保真最多 5 张） | `1K`、`2K`、`4K` | `1:1`、`2:3`、`3:2`、`3:4`、`4:3`、`4:5`、`5:4`、`9:16`、`16:9`、`21:9`，默认 `1:1` | — |
+| `gemini-2.5-flash-image`<br/>（Nano Banana） | 文生图、编辑、融合<br/>参考图 0~3 张 | 不支持 | `1:1`、`2:3`、`3:2`、`3:4`、`4:3`、`4:5`、`5:4`、`9:16`、`16:9`、`21:9`，默认 `1:1` | — |
+| `imagen-4.0-ultra-generate-001`<br/>`imagen-4.0-generate-001` | 文生图 | `1K`、`2K` | `1:1`、`3:4`、`4:3`、`9:16`、`16:9` | 1~4，默认 4 |
+| `imagen-4.0-fast-generate-001` | 文生图 | 不支持 | `1:1`、`3:4`、`4:3`、`9:16`、`16:9` | 1~4，默认 4 |
+
+</div>
+
+括号中的 Nano Banana 名称只是俗称，`model` 必须传模型 ID。
+
+<Note>
+Imagen 系列不传 `n` 时默认一次生成 4 张图片。只需要 1 张时，请显式传 `"n": 1`。
+</Note>
+
+<Accordion title="gemini-2.5-flash-image 各比例对应的输出分辨率">
+
+| `aspect_ratio` | 输出分辨率 |
+| :--- | :--- |
+| `1:1` | 1024x1024 |
+| `2:3` | 832x1248 |
+| `3:2` | 1248x832 |
+| `3:4` | 864x1184 |
+| `4:3` | 1184x864 |
+| `4:5` | 896x1152 |
+| `5:4` | 1152x896 |
+| `9:16` | 768x1344 |
+| `16:9` | 1344x768 |
+| `21:9` | 1536x672 |
+
+</Accordion>
+
+## Gemini 未出图说明
+
+Gemini 偶尔会返回成功响应但没有图片，常见两种情况：
+
+- `IMAGE_RECITATION`：生成因内容复述被中止，不会返回图片。建议调整 prompt 后重试。
+- `NO_IMAGE` 或空结果：模型没有生成图片，可能表现为 `data: []`，或只返回一段文字。可按业务需要重试。
+
+```json
+{
+  "data": [],
+  "text": "[ERROR]: FinishReason.IMAGE_RECITATION"
+}
+```
+
+```json
+{
+  "data": [],
+  "text": "好的，我来为你生成这张图片。"
+}
+```
+
+请以 `data[].url` 或 `data[].b64_json` 是否存在判断是否出图。参见 [Google 官方 FinishReason 说明](https://ai.google.dev/api/generate-content#FinishReason)。

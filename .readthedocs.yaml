@@ -1,0 +1,16 @@
+version: 2
+build:
+  os: ubuntu-24.04
+  tools:
+    python: "3.12"
+    nodejs: "22"
+  jobs:
+    post_install:
+      - npm install --global mint@4.2.635
+    build:
+      html:
+        - python3 tools/build-docs-search.py
+        - cd docs && mint export --telemetry false --client-version 0.0.3698 --output /tmp/nonelinear-public-site.zip
+        - mkdir -p "$READTHEDOCS_OUTPUT/html"
+        - unzip -q /tmp/nonelinear-public-site.zip -d "$READTHEDOCS_OUTPUT/html" -x 'Start Docs.bat' 'Start Docs.command' 'serve.js'
+        - python3 tools/build-reader-files.py "$READTHEDOCS_OUTPUT/html"
