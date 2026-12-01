@@ -1,7 +1,6 @@
 """Generate the local search bundle from public navigation pages only."""
 import json
 import re
-import shutil
 import subprocess
 from pathlib import Path
 
@@ -26,8 +25,8 @@ def source(route):
     return next((ROOT / (route + ext) for ext in ('.mdx', '.md') if (ROOT / (route + ext)).exists()), None)
 
 def heading_slugs(titles):
-    mint = Path(shutil.which('mint')).resolve().parent
-    module = mint / 'node_modules/@mintlify/common/dist/slugify.js'
+    global_modules = subprocess.check_output(['npm', 'root', '--global'], text=True).strip()
+    module = Path(global_modules) / 'mint/node_modules/@mintlify/common/dist/slugify.js'
     result = subprocess.run(['node', str(TOOLS / 'mintlify-slugs.mjs'), str(module)],
                             input=json.dumps(titles), capture_output=True, text=True, check=True)
     return json.loads(result.stdout)
