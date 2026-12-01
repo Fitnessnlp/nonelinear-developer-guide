@@ -1,0 +1,162 @@
+---
+title: "图像生成 API"
+description: "调用 NoneLinear 生图接口：文生图、图片编辑、多图融合、透明背景与组图"
+---
+
+<Info>
+希望在 Claude Code、Codex 等 Agent 工具中通过自然语言生图、编辑图片或融合多张参考图，可以使用 [NoneLinear 生图 Skill](/skills/nonelinear-image)。
+</Info>
+
+## 快速开始
+
+所有生图模型都使用同一个接口：
+
+```text
+POST https://api.nonelinear.com.cn/v1/images/generations
+```
+
+- **鉴权**：请求头 `Authorization: Bearer <你的 API Key>`，在 [API Key 页面](https://nonelinear.com.cn/static/apikey.html) 获取。
+- **同步返回**：服务端等待图片生成完成后才返回，耗时可能达到数分钟，请把客户端超时设为 300 秒以上。
+- **切换模型**：只需修改 `model`，并按[模型参数](#模型参数)调整尺寸参数。
+
+本页示例从环境变量 `NONELINEAR_API_KEY` 读取 API Key，运行前先在终端设置：
+
+```bash
+export NONELINEAR_API_KEY="你的 API Key"
+```
+
+Windows PowerShell 的环境变量写法见[快速开始](/quickstart)。Python 示例使用 OpenAI SDK（`pip install openai`）。
+
+<CodeGroup>
+
+```bash cURL
+curl -sS --max-time 300 \
+  https://api.nonelinear.com.cn/v1/images/generations \
+  -H "Authorization: Bearer $NONELINEAR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "gpt-image-2",
+    "prompt": "A clean product photo of a white ceramic coffee cup on a walnut desk, soft morning light, realistic style",
+    "response_format": "url",
+    "size": "1024x1024",
+    "n": 1
+  }'
+```
+
+```python Python
+import os
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://api.nonelinear.com.cn/v1",
+    api_key=os.environ["NONELINEAR_API_KEY"],
+    timeout=300,
+    max_retries=0,  # 关闭自动重试，避免超时后重复生成、重复计费
+)
+
+response = client.images.generate(
+    model="gpt-image-2",
+    prompt="A clean product photo of a white ceramic coffee cup on a walnut desk, soft morning light, realistic style",
+    response_format="url",
+    size="1024x1024",
+    n=1,
+)
+
+for image in response.data or []:
+    print(image.url or image.b64_json)
+```
+
+</CodeGroup>
+
+
+<Warning>
+HTTP 状态码为 200 并不代表一定出图。请以 `data` 中是否存在 `url` 或 `b64_json` 判断是否成功；`data` 为空或只有 `text` 时，按未出图处理。详见 [Gemini 未出图说明](/models/images/gemini#gemini-未出图说明)。
+</Warning>
+
+
+## 请求参数
+
+| 参数 | 类型 | 用法 |
+|---|---|---|
+| `model` | string，必填 | 精确模型 ID，见[模型目录](/models/images/overview)。 |
+| `prompt` | string，必填 | 描述要生成的画面，编辑时说明修改目标。 |
+| `size` | string，按模型选填 | 像素或尺寸档位；各系列允许值不同。 |
+| `aspect_ratio` | string，按模型选填 | 画面比例；并非所有模型支持。 |
+| `n` | integer，按模型选填 | 请求图片数量；省略时的默认值和实际返回数量因模型而异。 |
+| `image` | string[]，按任务填写 | 参考图 URL，需模型支持；不传本地路径。 |
+| `response_format` | string，按模型填写 | 示例使用 `url`；实际返回请同时检查 `url` 与 `b64_json`。 |
+
+扩展参数如 `image`、`aspect_ratio` 在 Python SDK 中放入 `extra_body`；cURL 中放在 JSON 顶层。`quality`、`watermark` 等系列独有参数见对应模型页。
+
+## 模型参数
+
+<div className="nl-grid">
+<a className="nl-card" href="/models/images/gpt-image"><span className="nl-card-title">OpenAI GPT Image / DALL·E<span aria-hidden="true"> ↗</span></span><span className="nl-card-desc">查询模型 ID、支持任务及尺寸参数。</span></a>
+<a className="nl-card" href="/models/images/gemini"><span className="nl-card-title">Google Gemini（Nano Banana）/ Imagen<span aria-hidden="true"> ↗</span></span><span className="nl-card-desc">查询模型 ID、支持任务及尺寸参数。</span></a>
+<a className="nl-card" href="/models/images/seedream"><span className="nl-card-title">豆包 Seedream<span aria-hidden="true"> ↗</span></span><span className="nl-card-desc">查询模型 ID、支持任务及尺寸参数。</span></a>
+<a className="nl-card" href="/models/images/qwen"><span className="nl-card-title">阿里 Qwen（通义千问）<span aria-hidden="true"> ↗</span></span><span className="nl-card-desc">查询模型 ID、支持任务及尺寸参数。</span></a>
+</div>
+
+[查看全部 15 个系列 →](/models/images/overview)
+
+## 调用示例
+
+<div className="nl-grid">
+<a className="nl-card" href="/guides/images/text-to-image"><span className="nl-card-title">文生图<span aria-hidden="true"> ↗</span></span><span className="nl-card-desc">查看完整请求与结果处理。</span></a>
+<a className="nl-card" href="/guides/images/image-edit"><span className="nl-card-title">图片编辑<span aria-hidden="true"> ↗</span></span><span className="nl-card-desc">查看完整请求与结果处理。</span></a>
+<a className="nl-card" href="/guides/images/multi-image"><span className="nl-card-title">多图融合<span aria-hidden="true"> ↗</span></span><span className="nl-card-desc">查看完整请求与结果处理。</span></a>
+<a className="nl-card" href="/guides/images/transparent"><span className="nl-card-title">透明背景<span aria-hidden="true"> ↗</span></span><span className="nl-card-desc">查看完整请求与结果处理。</span></a>
+<a className="nl-card" href="/guides/images/sequential"><span className="nl-card-title">组图<span aria-hidden="true"> ↗</span></span><span className="nl-card-desc">查看完整请求与结果处理。</span></a>
+</div>
+## 常见问题
+
+### 本地图片怎么传
+
+`image` 只接受公网可直接访问的 HTTPS 图片地址，不能传本地文件路径。本地图片可以：
+
+- 先上传到自己的对象存储（OSS / S3 / CDN），再传入图片地址；
+- 调用 `POST https://nonelinear.com.cn/api/upload-file` 上传：使用 Bearer 鉴权，JSON 的 `image` 填纯 Base64（去掉 data URL 前缀），`type` 填带点的小写扩展名（如 `.png`）。将返回的 `url` 填入生图请求；
+- 在 Claude Code、Codex 等工具中使用 [NoneLinear 生图 Skill](/skills/nonelinear-image)，它会自动处理本地图片上传。
+
+参考图地址需要免登录可访问、没有防盗链，且在生成期间保持有效。返回 404 或 Image unreachable 时，见[参考图无法访问的排查](/faqs/images)。
+
+### 请求超时怎么办
+
+生图耗时通常在 1~3 分钟，部分模型更久。请把 SDK、反向代理和后端 Worker 的超时都设为 300 秒以上；网页应用建议采用异步任务方式，避免前端等待超时，见[耗时较长的处理建议](/faqs/images)。
+
+<Warning>
+超时不代表生成失败，服务端可能仍在继续生成。请勿在超时后立即自动重试，以免重复生成、重复扣费。本页 Python 示例已通过 `max_retries=0` 关闭 SDK 自动重试。
+</Warning>
+
+### 返回的图片地址能保存多久
+
+返回的图片 URL 是临时地址，请在收到响应后尽快下载并转存到自己的存储中，见[结果保存](/faqs/images)。
+
+更多错误码说明见[错误处理](/faqs/error-handling)。
+
+<details className="nl-legacy-links">
+<summary>旧版章节索引</summary>
+<div>
+<span id="openai-gpt-image-/-dall·e" /><a href="/models/images/gpt-image#openai-gpt-image-/-dall·e">OpenAI GPT Image / DALL·E →</a>
+<span id="google-gemini（nano-banana）/-imagen" /><a href="/models/images/gemini#google-gemini（nano-banana）/-imagen">Google Gemini（Nano Banana）/ Imagen →</a>
+<span id="gemini-未出图说明" /><a href="/models/images/gemini#gemini-未出图说明">Gemini 未出图说明 →</a>
+<span id="豆包-seedream" /><a href="/models/images/seedream#豆包-seedream">豆包 Seedream →</a>
+<span id="阿里-qwen（通义千问）" /><a href="/models/images/qwen#阿里-qwen（通义千问）">阿里 Qwen（通义千问） →</a>
+<span id="阿里-wan（通义万相）" /><a href="/models/images/wan#阿里-wan（通义万相）">阿里 Wan（通义万相） →</a>
+<span id="快手-kling（可灵）/-kolors" /><a href="/models/images/kling#快手-kling（可灵）/-kolors">快手 Kling（可灵）/ Kolors →</a>
+<span id="智谱-glm-/-cogview" /><a href="/models/images/glm#智谱-glm-/-cogview">智谱 GLM / CogView →</a>
+<span id="minimax" /><a href="/models/images/minimax#minimax">MiniMax →</a>
+<span id="flux" /><a href="/models/images/flux#flux">FLUX →</a>
+<span id="riverflow" /><a href="/models/images/riverflow#riverflow">Riverflow →</a>
+<span id="stability（stable-diffusion）" /><a href="/models/images/stability#stability（stable-diffusion）">Stability（Stable Diffusion） →</a>
+<span id="阶跃星辰-step" /><a href="/models/images/step#阶跃星辰-step">阶跃星辰 Step →</a>
+<span id="vidu" /><a href="/models/images/vidu#vidu">Vidu →</a>
+<span id="luma（uni）" /><a href="/models/images/luma#luma（uni）">Luma（Uni） →</a>
+<span id="reve" /><a href="/models/images/reve#reve">Reve →</a>
+<span id="文生图" /><a href="/guides/images/text-to-image#文生图">文生图 →</a>
+<span id="图片编辑" /><a href="/guides/images/image-edit#图片编辑">图片编辑 →</a>
+<span id="多图融合" /><a href="/guides/images/multi-image#多图融合">多图融合 →</a>
+<span id="透明背景" /><a href="/guides/images/transparent#透明背景">透明背景 →</a>
+<span id="组图" /><a href="/guides/images/sequential#组图">组图 →</a>
+</div>
+</details>

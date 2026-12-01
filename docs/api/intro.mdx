@@ -1,0 +1,42 @@
+---
+title: "API 概览"
+description: "选择协议，找到请求端点与输入输出说明。"
+---
+
+
+## 协议与鉴权
+
+| 使用方式 | Base URL | 鉴权 |
+|---|---|---|
+| OpenAI SDK / 兼容客户端 | `https://api.nonelinear.com.cn/v1` | `Authorization: Bearer <API Key>` |
+| Anthropic SDK / Claude Code | `https://api.nonelinear.com.cn/anthropic` | `x-api-key: <API Key>`，请求版本头见接口文档 |
+
+SDK 会拼接具体端点，Base URL 不要包含 `/chat/completions` 或 `/messages`。软件中的地址字段可能有不同规则，请以[对应工具教程](/scenes/overview)为准。
+
+## 模型接口
+
+| 我想做什么 | 接口文档 | 请求路径 |
+|---|---|---|
+| 文本对话、流式、多模态 | [OpenAI 兼容对话](/api/chat-openai) | `POST /v1/chat/completions` |
+| Anthropic 格式对话 | [Messages](/api/chat-anthropic) | `POST /anthropic/v1/messages` |
+| 文生图、改图、多图融合 | [图像生成](/api/images) | `POST /v1/images/generations` |
+| 生成视频 | [视频任务](/api/videos) | 创建与查询路径见视频文档 |
+| 将文本转换为向量 | [Embeddings](/api/embeddings) | `POST /v1/embeddings` |
+| 查询可用模型 | [模型列表](/api/models) | `GET /v1/models` |
+
+## 平台管理
+
+<CardGroup cols={2}>
+<Card title="费用与余额" href="/api/billing">查询调用费用和账户余额。</Card>
+<Card title="API Key 管理" href="/api/apikeys">创建、查询和管理业务 Key。</Card>
+<Card title="Key 分组" href="/api/apikey-groups">按业务组织密钥。</Card>
+<Card title="IP 白名单" href="/api/apikey-ip-whitelist">限制允许调用的公网出口。</Card>
+</CardGroup>
+
+管理接口与模型调用的权限要求不同，请查看对应页面；不要把默认管理 Key 分发给所有业务。
+
+## 响应与错误
+
+不同协议、模型接口和管理接口的响应结构不同，以具体端点的示例为准。不能把一个统一的 `code / data / message` 外壳套用到全部响应。
+
+首次调用见[快速开始](/quickstart)，遇到错误见[错误处理](/faqs/error-handling)。

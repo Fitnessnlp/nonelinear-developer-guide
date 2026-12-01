@@ -1,0 +1,133 @@
+---
+title: "多图融合"
+description: "准备输入，发送一次请求，检查生成结果。"
+---
+
+<span id="多图融合" />
+
+[← 生图模型目录](/models/images/overview) · [接口与鉴权](/api/images)
+
+先按[快速开始](/quickstart)设置 `NONELINEAR_API_KEY`；Python 需安装 `openai`。每个代码块可独立使用，只发送一次生成请求。图片地址请替换为您自己的公网 HTTPS 图片链接。
+
+<Note>
+Python SDK 的扩展参数放在 `extra_body` 中；cURL 把这些字段放在 JSON 顶层。示例中的模型 ID 和参数需成套使用，不要只替换模型而保留不适用的尺寸。
+</Note>
+
+
+在 `image` 中传入多张参考图，并在 prompt 中用“图1”“图2”指代，模型会融合它们的人物、服装、风格等特征，例如把服装与模特图合成为穿搭图。可传入的张数见[模型参数](/api/images#模型参数)中的“参考图”列。
+
+**以 `doubao-seedream-4-0-250828` 为例**
+
+<CodeGroup>
+
+```bash cURL
+curl -sS --max-time 300 \
+  https://api.nonelinear.com.cn/v1/images/generations \
+  -H "Authorization: Bearer $NONELINEAR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "doubao-seedream-4-0-250828",
+    "prompt": "将图1的服装换为图2的服装",
+    "response_format": "url",
+    "size": "2K",
+    "watermark": false,
+    "sequential_image_generation": "disabled",
+    "image": [
+      "https://ark-project.tos-cn-beijing.volces.com/doc_image/seedream4_imagesToimage_1.png",
+      "https://ark-project.tos-cn-beijing.volces.com/doc_image/seedream4_imagesToimage_2.png"
+    ]
+  }'
+```
+
+```python Python
+import os
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://api.nonelinear.com.cn/v1",
+    api_key=os.environ["NONELINEAR_API_KEY"],
+    timeout=300,
+    max_retries=0,
+)
+
+response = client.images.generate(
+    model="doubao-seedream-4-0-250828",
+    prompt="将图1的服装换为图2的服装",
+    response_format="url",
+    size="2K",
+    extra_body={
+        "image": [
+            "https://ark-project.tos-cn-beijing.volces.com/doc_image/seedream4_imagesToimage_1.png",
+            "https://ark-project.tos-cn-beijing.volces.com/doc_image/seedream4_imagesToimage_2.png",
+        ],
+        "watermark": False,
+        "sequential_image_generation": "disabled",
+    },
+)
+for image in response.data or []:
+    print(image.url or image.b64_json)
+```
+
+</CodeGroup>
+
+使用 Seedream 4.0 / 4.5 / 5.0 Lite 做多图融合时，请将 `sequential_image_generation` 设为 `disabled` 或不传，否则可能返回多张组图。
+
+**以 `qwen-image-edit-max` 为例**
+
+<CodeGroup>
+
+```bash cURL
+curl -sS --max-time 300 \
+  https://api.nonelinear.com.cn/v1/images/generations \
+  -H "Authorization: Bearer $NONELINEAR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "qwen-image-edit-max",
+    "prompt": "将图1的服装换为图2的服装",
+    "response_format": "url",
+    "image": [
+      "https://ark-project.tos-cn-beijing.volces.com/doc_image/seedream4_imagesToimage_1.png",
+      "https://ark-project.tos-cn-beijing.volces.com/doc_image/seedream4_imagesToimage_2.png"
+    ]
+  }'
+```
+
+```python Python
+import os
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://api.nonelinear.com.cn/v1",
+    api_key=os.environ["NONELINEAR_API_KEY"],
+    timeout=300,
+    max_retries=0,
+)
+
+response = client.images.generate(
+    model="qwen-image-edit-max",
+    prompt="将图1的服装换为图2的服装",
+    response_format="url",
+    extra_body={
+        "image": [
+            "https://ark-project.tos-cn-beijing.volces.com/doc_image/seedream4_imagesToimage_1.png",
+            "https://ark-project.tos-cn-beijing.volces.com/doc_image/seedream4_imagesToimage_2.png",
+        ]
+    },
+)
+for image in response.data or []:
+    print(image.url or image.b64_json)
+```
+
+</CodeGroup>
+
+Seedream 5.0 Pro 还可以在 prompt 中用 `<bbox>x1 y1 x2 y2</bbox>` 指定每张图的局部区域，例如：
+
+```text
+以图1 <bbox>150 0 900 999</bbox> 区域内的黑发人物为主体，保持图1的人物面部、发型、姿势和室内背景不变；将图2 <bbox>80 150 850 850</bbox> 区域内的黑色短款夹克和蓝色牛仔裤穿到图1人物身上，服装材质参考图2，写实摄影
+```
+
+
+
+## 检查结果
+
+以 `data` 中存在 `url` 或 `b64_json` 判断出图，并及时保存。未出图、参考图不可访问或超时，见[生图排障](/faqs/images)。

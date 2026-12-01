@@ -1,0 +1,50 @@
+---
+title: "Agno (原 Phidata)"
+description: "如何在 Agno (原 Phidata) 中集成 NoneLinear API"
+---
+
+## 1. Agno 简介
+
+Agno（原 Phidata）为 NoneLinear 这类 OpenAI 兼容平台提供了 `OpenAILike` 模型类，可以直接接入。
+
+适配重点：通过 `OpenAILike` 类注入 `base_url` 和 `api_key`。
+
+## 2. 配置示例
+
+<Note>
+示例从环境变量 `NONELINEAR_API_KEY` 读取 API Key。运行前先在终端设置：macOS / Linux 执行 `export NONELINEAR_API_KEY="你的 API Key"`，Windows PowerShell 执行 `$env:NONELINEAR_API_KEY="你的 API Key"`。
+</Note>
+
+```python
+from os import getenv
+from agno.agent import Agent
+from agno.models.openai.like import OpenAILike
+
+# 创建智能体
+agent = Agent(
+    model=OpenAILike(
+        id="gpt-5.2",  # NoneLinear 平台提供的具体模型 ID
+        api_key=getenv("NONELINEAR_API_KEY"),
+        base_url="https://api.nonelinear.com.cn/v1"
+    )
+)
+
+# 运行并打印响应
+agent.print_response("如何通过 agno 快速构建 AI 应用？")
+```
+
+## 3. 关键参数说明
+
+参照 [Agno 官方文档](https://docs.agno.com/integrations/models/openai-like)，`OpenAILike` 类支持以下核心参数：
+
+| 参数 | 类型 | 描述 |
+| :--- | :--- | :--- |
+| `id` | `str` | 模型标识符，例如 `gpt-5.2` 或 `DeepSeek-V3.2` |
+| `api_key` | `str` | 您的 NoneLinear API Key |
+| `base_url` | `str` | 设置为 `https://api.nonelinear.com.cn/v1` |
+| `name` | `str` | (可选) 自定义模型名称，默认为 "OpenAILike" |
+
+## 4. 注意事项
+
+- **安装/升级**：`OpenAILike` 依赖 `openai` 包，请一并安装：`pip install -U agno openai`
+- **模型支持**：您可以在 [NoneLinear 模型列表](https://nonelinear.com.cn/static/models.html) 中查看所有可用的模型 ID。

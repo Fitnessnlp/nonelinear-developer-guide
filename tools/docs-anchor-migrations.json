@@ -1,0 +1,292 @@
+[
+  {
+    "from": "/api/images#openai-gpt-image-/-dall·e",
+    "to": "/models/images/gpt-image#openai-gpt-image-/-dall·e",
+    "title": "OpenAI GPT Image / DALL·E"
+  },
+  {
+    "from": "/api/images#google-gemini（nano-banana）/-imagen",
+    "to": "/models/images/gemini#google-gemini（nano-banana）/-imagen",
+    "title": "Google Gemini（Nano Banana）/ Imagen"
+  },
+  {
+    "from": "/api/images#gemini-未出图说明",
+    "to": "/models/images/gemini#gemini-未出图说明",
+    "title": "Gemini 未出图说明"
+  },
+  {
+    "from": "/api/images#豆包-seedream",
+    "to": "/models/images/seedream#豆包-seedream",
+    "title": "豆包 Seedream"
+  },
+  {
+    "from": "/api/images#阿里-qwen（通义千问）",
+    "to": "/models/images/qwen#阿里-qwen（通义千问）",
+    "title": "阿里 Qwen（通义千问）"
+  },
+  {
+    "from": "/api/images#阿里-wan（通义万相）",
+    "to": "/models/images/wan#阿里-wan（通义万相）",
+    "title": "阿里 Wan（通义万相）"
+  },
+  {
+    "from": "/api/images#快手-kling（可灵）/-kolors",
+    "to": "/models/images/kling#快手-kling（可灵）/-kolors",
+    "title": "快手 Kling（可灵）/ Kolors"
+  },
+  {
+    "from": "/api/images#智谱-glm-/-cogview",
+    "to": "/models/images/glm#智谱-glm-/-cogview",
+    "title": "智谱 GLM / CogView"
+  },
+  {
+    "from": "/api/images#minimax",
+    "to": "/models/images/minimax#minimax",
+    "title": "MiniMax"
+  },
+  {
+    "from": "/api/images#flux",
+    "to": "/models/images/flux#flux",
+    "title": "FLUX"
+  },
+  {
+    "from": "/api/images#riverflow",
+    "to": "/models/images/riverflow#riverflow",
+    "title": "Riverflow"
+  },
+  {
+    "from": "/api/images#stability（stable-diffusion）",
+    "to": "/models/images/stability#stability（stable-diffusion）",
+    "title": "Stability（Stable Diffusion）"
+  },
+  {
+    "from": "/api/images#阶跃星辰-step",
+    "to": "/models/images/step#阶跃星辰-step",
+    "title": "阶跃星辰 Step"
+  },
+  {
+    "from": "/api/images#vidu",
+    "to": "/models/images/vidu#vidu",
+    "title": "Vidu"
+  },
+  {
+    "from": "/api/images#luma（uni）",
+    "to": "/models/images/luma#luma（uni）",
+    "title": "Luma（Uni）"
+  },
+  {
+    "from": "/api/images#reve",
+    "to": "/models/images/reve#reve",
+    "title": "Reve"
+  },
+  {
+    "from": "/api/images#文生图",
+    "to": "/guides/images/text-to-image#文生图",
+    "title": "文生图"
+  },
+  {
+    "from": "/api/images#图片编辑",
+    "to": "/guides/images/image-edit#图片编辑",
+    "title": "图片编辑"
+  },
+  {
+    "from": "/api/images#多图融合",
+    "to": "/guides/images/multi-image#多图融合",
+    "title": "多图融合"
+  },
+  {
+    "from": "/api/images#透明背景",
+    "to": "/guides/images/transparent#透明背景",
+    "title": "透明背景"
+  },
+  {
+    "from": "/api/images#组图",
+    "to": "/guides/images/sequential#组图",
+    "title": "组图"
+  },
+  {
+    "from": "/scenes/dev-tools/claude-code#一键安装与配置（推荐）",
+    "to": "/scenes/dev-tools/claude-code/quick-setup#一键安装与配置（推荐）",
+    "title": "一键安装与配置（推荐）"
+  },
+  {
+    "from": "/scenes/dev-tools/claude-code#linux-一键安装与配置",
+    "to": "/scenes/dev-tools/claude-code/quick-setup#linux-一键安装与配置",
+    "title": "Linux 一键安装与配置"
+  },
+  {
+    "from": "/scenes/dev-tools/claude-code#windows-一键安装与配置",
+    "to": "/scenes/dev-tools/claude-code/quick-setup#windows-一键安装与配置",
+    "title": "Windows 一键安装与配置"
+  },
+  {
+    "from": "/scenes/dev-tools/claude-code#脚本写入的配置",
+    "to": "/scenes/dev-tools/claude-code/quick-setup#脚本写入的配置",
+    "title": "脚本写入的配置"
+  },
+  {
+    "from": "/scenes/dev-tools/claude-code#手动配置",
+    "to": "/scenes/dev-tools/claude-code/manual#手动配置",
+    "title": "手动配置"
+  },
+  {
+    "from": "/scenes/dev-tools/claude-code#安装-claude-code",
+    "to": "/scenes/dev-tools/claude-code/manual#安装-claude-code",
+    "title": "安装 Claude Code"
+  },
+  {
+    "from": "/scenes/dev-tools/claude-code#macos-和-linux-手动配置",
+    "to": "/scenes/dev-tools/claude-code/manual#macos-和-linux-手动配置",
+    "title": "macOS 和 Linux 手动配置"
+  },
+  {
+    "from": "/scenes/dev-tools/claude-code#windows-手动配置",
+    "to": "/scenes/dev-tools/claude-code/manual#windows-手动配置",
+    "title": "Windows 手动配置"
+  },
+  {
+    "from": "/scenes/dev-tools/claude-code#通过-cc-switch-配置",
+    "to": "/scenes/dev-tools/claude-code/cc-switch#通过-cc-switch-配置",
+    "title": "通过 CC-Switch 配置"
+  },
+  {
+    "from": "/scenes/dev-tools/claude-code#安装-cc-switch",
+    "to": "/scenes/dev-tools/claude-code/cc-switch#安装-cc-switch",
+    "title": "安装 CC-Switch"
+  },
+  {
+    "from": "/scenes/dev-tools/claude-code#添加-nonelinear-供应商",
+    "to": "/scenes/dev-tools/claude-code/cc-switch#添加-nonelinear-供应商",
+    "title": "添加 NoneLinear 供应商"
+  },
+  {
+    "from": "/scenes/dev-tools/claude-code#切换供应商",
+    "to": "/scenes/dev-tools/claude-code/cc-switch#切换供应商",
+    "title": "切换供应商"
+  },
+  {
+    "from": "/scenes/dev-tools/claude-code#通过-claudecoderouter-配置",
+    "to": "/scenes/dev-tools/claude-code/router#通过-claudecoderouter-配置",
+    "title": "通过 ClaudeCodeRouter 配置"
+  },
+  {
+    "from": "/scenes/dev-tools/claude-code#使用-ccr-配置界面",
+    "to": "/scenes/dev-tools/claude-code/router#使用-ccr-配置界面",
+    "title": "使用 CCR 配置界面"
+  },
+  {
+    "from": "/scenes/dev-tools/claude-code#编辑-config-json",
+    "to": "/scenes/dev-tools/claude-code/router#编辑-config-json",
+    "title": "编辑 config.json"
+  },
+  {
+    "from": "/scenes/dev-tools/claude-code#切换模型",
+    "to": "/scenes/dev-tools/claude-code/models#切换模型",
+    "title": "切换模型"
+  },
+  {
+    "from": "/scenes/dev-tools/claude-code#费用与缓存注意事项",
+    "to": "/scenes/dev-tools/claude-code/costs#费用与缓存注意事项",
+    "title": "费用与缓存注意事项"
+  },
+  {
+    "from": "/scenes/dev-tools/claude-code#为什么问一句“您好”，claude-opus-就花费几块钱",
+    "to": "/scenes/dev-tools/claude-code/costs#为什么问一句“您好”，claude-opus-就花费几块钱",
+    "title": "为什么问一句“您好”，Claude Opus 就花费几块钱"
+  },
+  {
+    "from": "/scenes/dev-tools/claude-code#按任务类型选择模型",
+    "to": "/scenes/dev-tools/claude-code/costs#按任务类型选择模型",
+    "title": "按任务类型选择模型"
+  },
+  {
+    "from": "/scenes/dev-tools/claude-code#claude-系列模型的缓存命中率问题",
+    "to": "/scenes/dev-tools/claude-code/costs#claude-系列模型的缓存命中率问题",
+    "title": "Claude 系列模型的缓存命中率问题"
+  },
+  {
+    "from": "/scenes/dev-tools/claude-code#空槽位会使用-claude-code-默认模型名",
+    "to": "/scenes/dev-tools/claude-code/costs#空槽位会使用-claude-code-默认模型名",
+    "title": "空槽位会使用 Claude Code 默认模型名"
+  },
+  {
+    "from": "/scenes/dev-tools/claude-code#闲置或结束后会出现-haiku-槽位的-recap-消耗",
+    "to": "/scenes/dev-tools/claude-code/costs#闲置或结束后会出现-haiku-槽位的-recap-消耗",
+    "title": "闲置或结束后会出现 Haiku 槽位的 recap 消耗"
+  },
+  {
+    "from": "/scenes/dev-tools/claude-code#关闭-claude-code-动态-attribution-header",
+    "to": "/scenes/dev-tools/claude-code/costs#关闭-claude-code-动态-attribution-header",
+    "title": "关闭 Claude Code 动态 attribution header"
+  },
+  {
+    "from": "/scenes/dev-tools/claude-code#在-ide-中使用",
+    "to": "/scenes/dev-tools/claude-code/ide#在-ide-中使用",
+    "title": "在 IDE 中使用"
+  },
+  {
+    "from": "/scenes/dev-tools/claude-code#jetbrains-系列（intellij-idea、pycharm、webstorm-等）",
+    "to": "/scenes/dev-tools/claude-code/ide#jetbrains-系列（intellij-idea、pycharm、webstorm-等）",
+    "title": "JetBrains 系列（IntelliJ IDEA、PyCharm、WebStorm 等）"
+  },
+  {
+    "from": "/scenes/dev-tools/claude-code#vs-code",
+    "to": "/scenes/dev-tools/claude-code/ide#vs-code",
+    "title": "VS Code"
+  },
+  {
+    "from": "/scenes/dev-tools/codex-app#方式二：通过-cc-switch-配置",
+    "to": "/scenes/dev-tools/codex-app#方式三：通过-cc-switch-配置",
+    "title": "通过 cc-switch 配置"
+  },
+  {
+    "from": "/scenes/dev-tools/codex-app#3-更换配置或恢复",
+    "to": "/scenes/dev-tools/codex-app#更换模型或撤销配置（可选）",
+    "title": "更换模型或撤销配置（可选）"
+  },
+  {
+    "from": "/scenes/productivity-tools/workbuddy#配置步骤",
+    "to": "/scenes/productivity-tools/workbuddy#手动配置",
+    "title": "手动配置"
+  },
+  {
+    "from": "/scenes/productivity-tools/workbuddy#可选模型",
+    "to": "/scenes/productivity-tools/workbuddy#2-选择模型，输入-api-key",
+    "title": "选择模型"
+  },
+  {
+    "from": "/scenes/productivity-tools/workbuddy#选择模型并验证",
+    "to": "/scenes/productivity-tools/workbuddy#3-选择模型并验证",
+    "title": "选择模型并验证"
+  },
+  {
+    "from": "/scenes/productivity-tools/workbuddy#3-等待配置成功",
+    "to": "/scenes/productivity-tools/workbuddy#3-选择模型并验证",
+    "title": "选择模型并验证"
+  },
+  {
+    "from": "/scenes/productivity-tools/workbuddy#更换模型或-api-key",
+    "to": "/scenes/productivity-tools/workbuddy#更新或恢复（可选）",
+    "title": "更新或恢复（可选）"
+  },
+  {
+    "from": "/scenes/productivity-tools/workbuddy#恢复原配置",
+    "to": "/scenes/productivity-tools/workbuddy#更新或恢复（可选）",
+    "title": "更新或恢复（可选）"
+  },
+  {
+    "from": "/scenes/productivity-tools/workbuddy#提示-workbuddy-仍在运行怎么办？",
+    "to": "/scenes/productivity-tools/workbuddy#windows-配置遇到问题",
+    "title": "Windows 配置遇到问题"
+  },
+  {
+    "from": "/scenes/productivity-tools/workbuddy#模型检查失败怎么办？",
+    "to": "/scenes/productivity-tools/workbuddy#windows-配置遇到问题",
+    "title": "Windows 配置遇到问题"
+  },
+  {
+    "from": "/scenes/productivity-tools/workbuddy#提示-python-版本不满足要求怎么办？",
+    "to": "/scenes/productivity-tools/workbuddy#macos-配置遇到问题",
+    "title": "macOS 配置遇到问题"
+  }
+]

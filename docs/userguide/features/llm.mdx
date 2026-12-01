@@ -1,0 +1,66 @@
+---
+title: "语言模型 (LLM)"
+description: "涵盖文本生成、逻辑推理与对话能力"
+---
+
+## 1. 模型核心能力
+
+### 基础功能
+NoneLinear 支持各类主流语言模型，提供以下基础能力：
+- **聊天对话**：支持多轮对话、角色扮演等交互场景。
+- **指令遵循**：精准执行复杂指令，支持结构化输出。
+- **常识问答**：覆盖多领域知识库，提供实时准确的回答。
+- **多语言翻译**：支持全球数十种主流语言的高质量互译。
+
+## 2. 接口调用规范
+
+### 2.1 基础请求结构
+我们完全兼容 OpenAI SDK。以下是使用 Python 调用接口的示例：
+
+#### 生成对话
+<Note>
+示例从环境变量 `NONELINEAR_API_KEY` 读取 API Key。运行前先在终端设置：macOS / Linux 执行 `export NONELINEAR_API_KEY="你的 API Key"`，Windows PowerShell 执行 `$env:NONELINEAR_API_KEY="你的 API Key"`。
+</Note>
+
+```python
+import os
+from openai import OpenAI
+
+client = OpenAI(
+    api_key=os.environ["NONELINEAR_API_KEY"],
+    base_url="https://api.nonelinear.com.cn/v1"
+)
+
+response = client.chat.completions.create(
+    model="DeepSeek-V3.2",
+    messages=[
+        {"role": "system", "content": "You are a helpful assistant."},
+        {"role": "user", "content": "用三句话介绍递归。"}
+    ],
+    stream=True
+)
+
+for chunk in response:
+    # 有些流式 chunk 可能没有 choices，比如 usage chunk、心跳、兼容层特殊事件
+    if not chunk.choices:
+        continue
+
+    delta = chunk.choices[0].delta
+
+    # 有些 chunk 有 delta，但没有 content
+    content = getattr(delta, "content", None)
+    if content:
+        print(content, end="", flush=True)
+```
+
+
+
+### 2.2 消息体结构说明
+- **system**: 用于设定模型的行为背景或限制（如“你是一位医生”）。
+- **user**: 终端用户的输入内容。
+
+## 3. 模型系列选型指南
+您可以根据业务场景选择最适合的模型：
+- **[模型广场](https://nonelinear.com.cn/static/models.html)**：查看所有支持的模型列表及其参数。
+- **[Playground](https://nonelinear.com.cn/static/models.html)**：免代码直接在线测试。
+- **[API 文档](/api/chat-openai)**：查看对话接口说明与调用示例。

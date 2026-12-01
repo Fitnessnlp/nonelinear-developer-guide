@@ -1,0 +1,77 @@
+---
+title: "透明背景"
+description: "准备输入，发送一次请求，检查生成结果。"
+---
+
+<span id="透明背景" />
+
+[← 生图模型目录](/models/images/overview) · [接口与鉴权](/api/images)
+
+先按[快速开始](/quickstart)设置 `NONELINEAR_API_KEY`；Python 需安装 `openai`。每个代码块可独立使用，只发送一次生成请求。图片地址请替换为您自己的公网 HTTPS 图片链接。
+
+<Note>
+Python SDK 的扩展参数放在 `extra_body` 中；cURL 把这些字段放在 JSON 顶层。示例中的模型 ID 和参数需成套使用，不要只替换模型而保留不适用的尺寸。
+</Note>
+
+
+仅 `gpt-image-2` 支持。为了稳定得到真正透明的 PNG，以下三项需要同时满足：
+
+1. 请求参数设置 `"background": "transparent"`；
+2. 设置 `"output_format": "png"`，只有 PNG 能保存透明通道；
+3. prompt 中明确写出“透明背景”，并排除白色背景、场景、地面和投影。
+
+只在 prompt 中要求透明，可能得到白色实心背景；只设置参数，也可能出现部分背景未完全透明。
+
+<CodeGroup>
+
+```bash cURL
+curl -sS --max-time 300 \
+  https://api.nonelinear.com.cn/v1/images/generations \
+  -H "Authorization: Bearer $NONELINEAR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "gpt-image-2",
+    "prompt": "一只正面站立的小狗贴纸插画，主体完整，边缘清晰，透明背景，不要白色或纯色背景，不要场景、地面和投影",
+    "response_format": "url",
+    "output_format": "png",
+    "background": "transparent",
+    "size": "1024x1024",
+    "quality": "high",
+    "n": 1
+  }'
+```
+
+```python Python
+import os
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://api.nonelinear.com.cn/v1",
+    api_key=os.environ["NONELINEAR_API_KEY"],
+    timeout=300,
+    max_retries=0,
+)
+
+response = client.images.generate(
+    model="gpt-image-2",
+    prompt="一只正面站立的小狗贴纸插画，主体完整，边缘清晰，透明背景，不要白色或纯色背景，不要场景、地面和投影",
+    response_format="url",
+    size="1024x1024",
+    n=1,
+    extra_body={
+        "output_format": "png",
+        "background": "transparent",
+        "quality": "high",
+    },
+)
+for image in response.data or []:
+    print(image.url or image.b64_json)
+```
+
+</CodeGroup>
+
+
+
+## 检查结果
+
+以 `data` 中存在 `url` 或 `b64_json` 判断出图，并及时保存。未出图、参考图不可访问或超时，见[生图排障](/faqs/images)。

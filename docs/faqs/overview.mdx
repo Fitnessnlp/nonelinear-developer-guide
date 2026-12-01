@@ -1,0 +1,90 @@
+---
+title: "帮助中心"
+description: "按问题查找接入、报错、费用、缓存和多模态的处理方法。"
+---
+
+<div className="nl-search-callout"><span>输入关键词或报错原文</span><button type="button" data-doc-search="true">搜索文档，例如 429、缓存、reasoning_content</button></div>
+
+<span id="先按现象找" />
+
+## 按问题查找
+
+点击问题直达答案，也可按 ⌘K / Ctrl+K 搜索文档。
+
+<div className="nl-question-grid nl-faq-directory">
+<section>
+<h3>刚开始用</h3>
+<a href="/quickstart"><span aria-hidden="true">→ </span>获取 API Key</a>
+<a href="/faqs/connection"><span aria-hidden="true">→ </span>用代码发出第一个请求</a>
+<a href="/api/models"><span aria-hidden="true">→ </span>模型 ID 怎么填</a>
+<a href="/faqs/connection#endpoint-addresses"><span aria-hidden="true">→ </span>软件要求完整接口地址，怎么填</a>
+</section>
+<section>
+<h3>在工具里使用</h3>
+<a href="/scenes/dev-tools/claude-code"><span aria-hidden="true">→ </span>Claude Code 怎么接</a>
+<a href="/scenes/dev-tools/codex-app"><span aria-hidden="true">→ </span>Codex App / CLI 怎么接</a>
+<a href="/faqs/clients#easyclaw-output-limit"><span aria-hidden="true">→ </span>EasyClaw 输出到 8192 就停止</a>
+<a href="/faqs/clients#rikkahub-thinking"><span aria-hidden="true">→ </span>RikkaHub 看不到 Claude 思考内容</a>
+</section>
+<section>
+<h3>调用出错</h3>
+<a href="/faqs/error-handling#claude-model-id"><span aria-hidden="true">→ </span>Claude 返回 422，模型 ID 错误</a>
+<a href="/faqs/error-handling#deepseek-thinking"><span aria-hidden="true">→ </span>DeepSeek 提示回传 reasoning_content</a>
+<a href="/faqs/rate-limits"><span aria-hidden="true">→ </span>返回 429，被限流了</a>
+<a href="/faqs/error-handling#content-safety-origin"><span aria-hidden="true">→ </span>内容安全拦截来自哪里</a>
+<a href="/faqs/error-handling#content-safety-channel"><span aria-hidden="true">→ </span>是否有过滤更宽松的 GPT 渠道</a>
+</section>
+<section>
+<h3>费用与缓存</h3>
+<a href="/faqs/billing#request-cost"><span aria-hidden="true">→ </span>查看单次费用，导出调用明细</a>
+<a href="/faqs/billing#quota"><span aria-hidden="true">→ </span>设置了限额，为什么仍然超额</a>
+<a href="/faqs/cache#claude-cache-miss"><span aria-hidden="true">→ </span>Claude 缓存不命中，费用变高</a>
+<a href="/faqs/invoice"><span aria-hidden="true">→ </span>如何申请发票</a>
+</section>
+<section>
+<h3>接口与参数</h3>
+<a href="/faqs/connection#gemini-protocol"><span aria-hidden="true">→ </span>能否使用 Gemini 原生接口</a>
+<a href="/faqs/connection#extra-parameters"><span aria-hidden="true">→ </span>thinking、temperature 等参数怎么传</a>
+<a href="/userguide/features/stream"><span aria-hidden="true">→ </span>如何开启流式输出</a>
+<a href="/faqs/cache#context-vs-output"><span aria-hidden="true">→ </span>上下文长度和输出上限的区别</a>
+</section>
+<section>
+<h3>图片与视频</h3>
+<a href="/faqs/images#gpt-image-resolution"><span aria-hidden="true">→ </span>GPT Image 能否生成 2K / 4K 图片</a>
+<a href="/faqs/images#gemini-video-input"><span aria-hidden="true">→ </span>Gemini 视频或音轨理解失败</a>
+<a href="/faqs/images"><span aria-hidden="true">→ </span>参考图读取失败或没有生效</a>
+<a href="/faqs/images#no-image"><span aria-hidden="true">→ </span>请求成功，却没有返回图片</a>
+</section>
+</div>
+
+## 其他常见问题
+
+| 遇到的问题 | 查看说明 |
+|---|---|
+| 401 / API Key 无效 | [凭证与鉴权排查](/faqs/error-handling) |
+| 402 / 余额不足 | [账户余额](https://nonelinear.com.cn/static/balance.html)与[费用说明](/faqs/billing) |
+| 403 / 权限不足 | [权限与 IP 白名单](/faqs/troubleshooting) |
+| 请求成功但没有正文 | [空输出排查](/faqs/error-handling#empty-output) |
+| 图片请求超时 | [先确认任务状态](/faqs/images#timeout) |
+| 修改配置后仍请求旧模型 | [客户端配置排查](/faqs/clients) |
+| 在 CC Switch 设置 Codex 默认思考档位 | [思考等级与默认等级](/faqs/clients#codex-effort) |
+| WorkBuddy 发了一条消息，出现两次调用 | [查看后台请求](/faqs/clients#background-requests) |
+| Gemini 长文输出中断 | [输出预算与分节生成](/faqs/connection#argon-long-output) |
+| 网络连接失败 | [网络与代理排查](/faqs/troubleshooting) |
+
+## 按主题浏览
+
+[账号与 API Key](/faqs/account) · [地址与连通性](/faqs/connection) · [客户端与工具](/faqs/clients) · [图片与多模态](/faqs/images) · [缓存与上下文](/faqs/cache) · [数据与计费](/faqs/billing) · [开具发票](/faqs/invoice) · [联系与排查材料](/faqs/support)
+
+## 视频任务卡住了？
+
+先保留任务 ID，按[视频接口](/api/videos)查询现有任务。创建任务成功与生成完成是不同状态，不要因暂时没有下载地址就再次创建任务。
+
+## 还需要帮助？
+
+<div className="nl-support-card">
+<img src="/images/support-wechat.png" alt="NoneLinear 非线智能微信客服二维码" width="460" height="617" />
+<div><p className="nl-card-title">微信扫码联系客服</p><p>获取接入帮助，办理发票开具或余额退款。</p><p>在手机上阅读时，可保存二维码图片，再通过微信识别。</p><a className="nl-button" href="/images/support-wechat.png" download="NoneLinear-微信客服.png">保存客服二维码</a></div>
+</div>
+
+技术问题可先准备[排查材料](/faqs/support)，开票前请查看[申请说明](/faqs/invoice)。

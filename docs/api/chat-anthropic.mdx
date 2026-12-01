@@ -1,0 +1,81 @@
+---
+title: "创建对话请求 (Anthropic)"
+description: "使用 NoneLinear API 创建 Anthropic 兼容的对话请求"
+---
+
+## 接口说明
+
+文本系列接口，兼容 Anthropic Messages 协议，可以直接使用 Anthropic 官方 SDK 调用。
+
+## 请求地址
+
+| 用途 | 地址 |
+|---|---|
+| Base URL（填入 SDK 或 Claude Code 等客户端） | `https://api.nonelinear.com.cn/anthropic` |
+| 完整请求地址（cURL 等直接发 HTTP 请求时使用） | `POST https://api.nonelinear.com.cn/anthropic/v1/messages` |
+
+使用 SDK 时只填 Base URL，SDK 会自动拼接 `/v1/messages`；不要把完整请求地址填进 Base URL。注意 Base URL 末尾没有 `/v1`，与 [OpenAI 兼容接口](/api/chat-openai)不同。
+
+## 鉴权
+
+在请求头中携带 API Key：`x-api-key: <你的 API Key>`，同时携带 `anthropic-version: 2023-06-01`。使用 Anthropic SDK 时这两个请求头会自动添加。API Key 在 [API Key 页面](https://nonelinear.com.cn/static/apikey.html) 获取。
+
+示例从环境变量 `NONELINEAR_API_KEY` 读取 API Key，运行前先在终端设置：
+
+<CodeGroup>
+
+```bash macOS / Linux
+export NONELINEAR_API_KEY="你的 API Key"
+```
+
+```powershell Windows PowerShell
+$env:NONELINEAR_API_KEY="你的 API Key"
+```
+
+</CodeGroup>
+
+## 示例代码 (Anthropic SDK)
+
+先安装 SDK：`pip install --upgrade anthropic`
+
+```python
+import os
+import anthropic
+
+client = anthropic.Anthropic(
+    base_url="https://api.nonelinear.com.cn/anthropic",
+    api_key=os.environ["NONELINEAR_API_KEY"],
+)
+
+message = client.messages.create(
+    model="claude-haiku-5.5",
+    max_tokens=1024,  # 必填：本次回答最多生成的 token 数
+    messages=[
+        {"role": "user", "content": "你好，请介绍一下你自己。"}
+    ]
+)
+print(message.content)
+```
+
+## cURL 调用示例
+
+以下命令适用于 macOS / Linux 终端。Windows 用户可在 Git Bash 或 WSL 中运行，或使用 Python 示例。
+
+```bash
+curl -sS https://api.nonelinear.com.cn/anthropic/v1/messages \
+  -H "x-api-key: $NONELINEAR_API_KEY" \
+  -H "anthropic-version: 2023-06-01" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "claude-haiku-5.5",
+    "max_tokens": 32,
+    "messages": [
+      {
+        "role": "user",
+        "content": "只回复 OK"
+      }
+    ]
+  }'
+```
+
+成功时返回 JSON，本次消耗的 token 数在 `usage` 中。错误码说明见[错误处理](/faqs/error-handling)。

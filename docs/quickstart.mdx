@@ -1,0 +1,109 @@
+---
+title: "快速开始"
+description: "准备 Key、填写地址、发出请求，完成第一次接入。"
+---
+
+
+## 选择使用方式
+
+<div className="nl-grid">
+<a className="nl-card" href="/scenes/overview"><span className="nl-card-title">在软件里使用<span aria-hidden="true"> ↗</span></span><span className="nl-card-desc">使用 Claude Code、Codex 或聊天客户端？直接找到对应工具的配置教程。</span></a>
+<a className="nl-card" href="#准备账号与模型"><span className="nl-card-title">通过 API 接入<span aria-hidden="true"> ↗</span></span><span className="nl-card-desc">使用 Python、cURL 或已有应用？继续下面的步骤。</span></a>
+</div>
+
+## 准备账号与模型
+
+1. 登录 [NoneLinear 控制台](https://nonelinear.com.cn)，在 [API Key 管理](https://nonelinear.com.cn/static/apikey.html)创建或获取密钥。
+2. 在[模型广场](https://nonelinear.com.cn/static/models.html)复制账号可用的模型 ID。你也可以先在模型广场中体验模型。
+3. 在[账户余额](https://nonelinear.com.cn/static/balance.html)确认额度。示例请求会按所选模型计费。
+
+## 选择 API 地址
+
+<div className="nl-endpoints">
+<div><span>OpenAI 兼容</span><code>https://api.nonelinear.com.cn/v1</code><button type="button" data-copy="https://api.nonelinear.com.cn/v1">复制地址</button></div>
+<div><span>Anthropic 兼容</span><code>https://api.nonelinear.com.cn/anthropic</code><button type="button" data-copy="https://api.nonelinear.com.cn/anthropic">复制地址</button></div>
+</div>
+
+下面使用 OpenAI 兼容接口。Anthropic SDK 的配置见 [Messages 接口](/api/chat-anthropic)。不要把完整的 `/chat/completions` 地址填进 SDK 的 Base URL。
+
+## 运行一次请求
+
+### 设置 API Key
+
+示例从环境变量 `NONELINEAR_API_KEY` 读取 API Key，运行前先在终端设置：
+
+<CodeGroup>
+
+```bash macOS / Linux
+export NONELINEAR_API_KEY="你的 API Key"
+```
+
+```powershell Windows PowerShell
+$env:NONELINEAR_API_KEY="你的 API Key"
+```
+
+</CodeGroup>
+
+该变量只在当前终端窗口有效，请在同一窗口中运行下面的示例。变量名只是本文档的示例约定，如果你已用其他方式保存 API Key，把代码中的变量名换成自己的即可。
+
+### 发送第一个请求
+
+先安装 OpenAI SDK：
+
+```bash
+pip install --upgrade openai
+```
+
+<CodeGroup>
+
+```python Python
+import os
+from openai import OpenAI
+
+# 初始化客户端，使用 NoneLinear 的 Base URL
+client = OpenAI(
+    api_key=os.environ["NONELINEAR_API_KEY"],
+    base_url="https://api.nonelinear.com.cn/v1",
+)
+
+# 发起对话请求
+response = client.chat.completions.create(
+    model="DeepSeek-V3.2",  # 示例模型，可换成模型列表中的其他模型 ID
+    messages=[
+        {"role": "user", "content": "帮我分析一下企业引入大模型治理的三个关键点。"}
+    ],
+)
+
+print(response.choices[0].message.content)
+```
+
+```bash cURL
+curl https://api.nonelinear.com.cn/v1/chat/completions \
+  -H "Authorization: Bearer $NONELINEAR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "DeepSeek-V3.2",
+    "messages": [{"role": "user", "content": "你好"}],
+    "stream": false
+  }'
+```
+
+</CodeGroup>
+
+Python 会打印模型回答。cURL 适用于 macOS / Linux、Git Bash 或 WSL。成功时返回 JSON，模型的回答在 `choices[0].message.content` 中，本次消耗的 token 数在 `usage` 中。
+
+<Note>
+返回 401 时，请检查 API Key 是否正确、环境变量是否已在当前终端中设置。其他错误见[错误处理](/faqs/error-handling)。
+</Note>
+
+
+## 确认成功，再继续
+
+收到可见的模型回答后，在[调用明细](https://nonelinear.com.cn/static/usage.html)核对时间、模型和用量。只有 HTTP 200、但正文为空时，继续查看[空输出排查](/faqs/error-handling#empty-output)。
+
+<div className="nl-grid">
+<a className="nl-card" href="/api/intro"><span className="nl-card-title">接入你的应用<span aria-hidden="true"> ↗</span></span><span className="nl-card-desc">查看文本、图像、视频及平台接口。</span></a>
+<a className="nl-card" href="/userguide/features/stream"><span className="nl-card-title">逐字显示回答<span aria-hidden="true"> ↗</span></span><span className="nl-card-desc">通过流式响应改善对话体验。</span></a>
+<a className="nl-card" href="/api/images"><span className="nl-card-title">生成第一张图片<span aria-hidden="true"> ↗</span></span><span className="nl-card-desc">独立示例、返回结果与模型参数入口。</span></a>
+<a className="nl-card" href="/faqs/overview"><span className="nl-card-title">解决接入问题<span aria-hidden="true"> ↗</span></span><span className="nl-card-desc">鉴权、地址、余额、限流与网络排查。</span></a>
+</div>

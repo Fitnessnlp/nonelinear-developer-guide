@@ -1,0 +1,50 @@
+---
+title: "非线智能-NoneLinear技术文档"
+sidebarTitle: "文档首页"
+description: "从第一次调用，到接入你的工具与应用。"
+---
+
+
+<div className="nl-hero">
+  <p className="nl-lede">使用 OpenAI 与 Anthropic 兼容接口接入模型，或直接在你熟悉的工具里开始。</p>
+  <div className="nl-actions"><a className="nl-button nl-button-primary" href="/quickstart">开始第一次调用 →</a><a className="nl-button" href="/scenes/overview">在工具里使用</a></div>
+</div>
+
+<div className="nl-search-callout"><span>已经遇到问题？</span><button type="button" data-doc-search="true">搜索模型、配置或报错 <kbd>⌘ / Ctrl K</kbd></button></div>
+
+这里是境外版技术文档的备份。官网暂时打不开时，可在本站查文档、搜索问题，或[扫码联系技术支持](/faqs/support)。
+
+## 从这里开始
+
+<div className="nl-grid">
+<a className="nl-card" href="/quickstart"><span className="nl-card-title">快速开始<span aria-hidden="true"> ↗</span></span><span className="nl-card-desc">获取 API Key，选好地址，运行你的第一个请求。</span><span className="nl-tag">首次接入</span></a>
+<a className="nl-card" href="/scenes/overview"><span className="nl-card-title">工具接入<span aria-hidden="true"> ↗</span></span><span className="nl-card-desc">Claude Code、Codex、Cherry Studio、WorkBuddy 等工具配置。</span><span className="nl-tag">无需写代码</span></a>
+<a className="nl-card" href="/api/intro"><span className="nl-card-title">API 参考<span aria-hidden="true"> ↗</span></span><span className="nl-card-desc">查找请求地址、鉴权方式、输入参数与返回结果。</span><span className="nl-tag">接口规范</span></a>
+<a className="nl-card" href="/models/overview"><span className="nl-card-title">模型与能力<span aria-hidden="true"> ↗</span></span><span className="nl-card-desc">按任务选择模型，查询生图尺寸、参考图与模型差异。</span><span className="nl-tag">模型用法</span></a>
+<a className="nl-card" href="/userguide/overview"><span className="nl-card-title">开发指南<span aria-hidden="true"> ↗</span></span><span className="nl-card-desc">流式输出、工具调用、多模态与 SDK 集成。</span><span className="nl-tag">构建应用</span></a>
+<a className="nl-card" href="/faqs/overview"><span className="nl-card-title">帮助中心<span aria-hidden="true"> ↗</span></span><span className="nl-card-desc">从错误现象出发，找到检查步骤和下一步操作。</span><span className="nl-tag">问题排查</span></a>
+</div>
+
+## 按问题查找
+
+<div className="nl-question-grid">
+<section><h3>准备接入</h3><a href="/quickstart">如何完成第一次 API 调用？ →</a><a href="/faqs/connection">Base URL 应该填哪个？ →</a><a href="/scenes/overview">我使用的软件怎么配置？ →</a></section>
+<section><h3>调用出错</h3><a href="/faqs/error-handling">返回 401、402 或 5xx？ →</a><a href="/faqs/rate-limits">返回 429 或被限流？ →</a><a href="/faqs/images">请求成功但没有图片？ →</a></section>
+<section><h3>模型与费用</h3><a href="/models/images/overview">生图尺寸和参考图怎么填？ →</a><a href="/faqs/cache">为什么没有命中缓存？ →</a><a href="/faqs/billing">在哪里查看调用费用？ →</a></section>
+</div>
+
+## 已有 OpenAI 项目？
+
+使用你已有的 SDK，把 API Key 和 Base URL 换成 NoneLinear 的配置。模型 ID 请从[模型广场](https://nonelinear.com.cn/static/models.html)原样复制，各模型支持的能力以对应文档为准。
+
+```python Python
+import os
+from openai import OpenAI
+
+client = OpenAI(
+    api_key=os.environ["NONELINEAR_API_KEY"],
+    base_url="https://api.nonelinear.com.cn/v1",
+)
+```
+
+还没设置环境变量或安装 SDK？按照[快速开始](/quickstart)完成准备，再发送请求。

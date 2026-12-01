@@ -1,0 +1,52 @@
+---
+title: "Cline"
+description: "如何在 Cline 中使用 NoneLinear API"
+---
+
+## 接入 Cline
+
+Cline 是一款强大的 AI 编程助手插件，支持在多种 IDE 中使用。通过接入 NoneLinear API，你可以充分发挥 Cline 的自动化编程能力。
+
+### 1. 安装与部署
+
+在 **Trae**、**Cursor** 或 **VS Code** 的扩展商店中搜索 **「Cline」**，点击安装按钮完成部署。
+
+### 2. 配置步骤
+
+#### 2.1 Cursor
+
+启动 Cline 插件并登录 Cline 账号后进入设置页面，在 **API Provider（API提供商）** 的下拉选项中，务必选择 **「OpenAI Compatible」** 模式。
+
+![Cline 配置界面](/images/cline_compatible.png)
+
+这是接入自建平台的核心步骤——该模式允许我们使用任何遵循 OpenAI 接口规范的服务。然后在模型配置界面依次填写：
+
+- **Base URL**：`https://api.nonelinear.com.cn/v1`
+- **API Key**：访问 [NoneLinear 官网](https://nonelinear.com.cn/static/apikey.html) 获取
+- **Model Name**：可以在 [模型列表](https://nonelinear.com.cn/static/models.html) 中找到想要使用的模型名称
+
+![可选的模型列表](/images/model_list.png)
+
+如果使用 `gpt-5.5-high`、`DeepSeek-V3.2-Think` 这类模型名称中已经带有明显思考模式标识的模型，NoneLinear 会根据模型命名在平台内部配置好对应的思考参数，无需在 Cline 中额外调整思考相关选项。
+
+将上述三个参数填入后，点击 **「Done」** 即可。
+
+在 Cline 中新建任务，发送一条简短消息，确认所选模型能回复。
+
+#### 2.2 Trae
+
+Trae 安装 Cline 并接入 API 的操作流程与 Cursor 完全一致：
+1. 在插件商店找到 Cline 插件并安装。
+2. 配置 **「OpenAI Compatible」** 模式。
+3. 填入对应的 **Base URL**、**API KEY** 和 **Model Name**。
+
+
+#### 2.3 VS Code
+
+VS Code 同样可以安装 Cline 插件，整个配置流程与 Trae 和 Cursor 一样。
+
+### 3. 注意事项
+
+- 确保选择的是 「OpenAI Compatible」 模式。
+- 使用带思考模式标识的模型时，例如 `gpt-5.5-high`、`DeepSeek-V3.2-Think`，按正常方式填写模型名称即可，NoneLinear 会在平台侧处理对应的思考参数。
+- 如果连接失败，请检查 API Key 是否正确，以及网络是否通畅。

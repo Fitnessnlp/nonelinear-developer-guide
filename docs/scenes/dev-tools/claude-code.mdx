@@ -1,0 +1,89 @@
+---
+title: "Claude Code"
+description: "选择一种配置方式，连接 NoneLinear，再核对首个请求。"
+---
+
+
+通过 Anthropic 兼容接口接入。先准备 [API Key](https://nonelinear.com.cn/static/apikey.html)，再选择与你的系统和使用方式对应的教程。
+
+<div className="nl-endpoints"><div><span>API 地址</span><code>https://api.nonelinear.com.cn/anthropic</code><button type="button" data-copy="https://api.nonelinear.com.cn/anthropic">复制地址</button></div></div>
+
+<Note>
+开始前在 [API Key 管理](https://nonelinear.com.cn/static/apikey.html)为工具设置独立 Key 和合理限额。修改已有配置前先备份；同一时间使用一种配置方式，避免反复覆盖。
+</Note>
+
+## 选择配置方式
+
+以下方式选择**其中一种**即可，不需要全部执行：
+
+| 你的情况 | 推荐方式 | 是否需要提前安装 Node.js |
+|---|---|---|
+| Linux，想最快完成 | [一键安装与配置：Linux](/scenes/dev-tools/claude-code/quick-setup#linux-一键安装与配置) | 不需要 |
+| Windows，想最快完成 | [一键安装与配置：Windows](/scenes/dev-tools/claude-code/quick-setup#windows-一键安装与配置) | 不需要 |
+| macOS，或想手动控制配置 | [手动配置：macOS / Linux](/scenes/dev-tools/claude-code/manual#macos-和-linux-手动配置) | 需要 |
+| Windows，想手动控制配置 | [手动配置：Windows](/scenes/dev-tools/claude-code/manual#windows-手动配置) | 需要 |
+| 需要在多个供应商之间切换，或想用图形界面管理 | [通过 CC-Switch 配置](/scenes/dev-tools/claude-code/cc-switch#通过-cc-switch-配置) | 需要 |
+| 需要通过 OpenAI Compatible 接口路由多个模型 | [通过 ClaudeCodeRouter 配置](/scenes/dev-tools/claude-code/router#通过-claudecoderouter-配置) | 需要 |
+
+配置完成后，建议再阅读[费用与缓存注意事项](/scenes/dev-tools/claude-code/costs#费用与缓存注意事项)。在 VS Code、JetBrains 中使用，见[在 IDE 中使用](/scenes/dev-tools/claude-code/ide#在-ide-中使用)。
+
+
+## 验证配置
+
+1. 保存配置后，退出客户端并重新打开终端。直接接入运行 `claude`；使用 CCR 时运行 `ccr code`。
+2. 在 Claude Code 中输入 `/status`，核对当前模型和服务地址。模型 ID 从[模型广场](https://nonelinear.com.cn/static/models.html)原样复制。
+3. 在空目录或小型测试项目中发送一条简短请求，例如“只回复：连接正常”。请求会按实际输入上下文和所选模型计费。
+4. 在[调用明细](https://nonelinear.com.cn/static/usage.html)核对请求时间、模型和用量。收到回复且找到对应记录后，再继续业务任务。
+
+文本对话成功后，工具调用、文件操作等能力仍需按实际任务验证。
+
+## 常见问题
+
+| 现象 | 先检查 | 下一步 |
+|---|---|---|
+| 401 / 认证失败 | 当前进程读取的 Key、服务地址及配置是否被覆盖 | [鉴权排查](/faqs/error-handling) |
+| 模型不存在 | 模型 ID、协议，以及空的角色槽位 | [模型切换与映射](/scenes/dev-tools/claude-code/models) |
+| 改了配置仍使用旧模型 | 终端和客户端是否重新启动 | [客户端配置不生效](/faqs/clients) |
+| 429 / 限流 | 响应正文、Key 限额及请求频次 | [限流排查](/faqs/rate-limits) |
+| 没继续输入却出现费用 | 后台辅助请求、Haiku 槽位和上下文 | [费用与缓存](/scenes/dev-tools/claude-code/costs) |
+| 仍无法定位 | 保留版本、时间、模型与脱敏错误 | [提交排查信息](/faqs/support) |
+
+## 继续使用
+
+<div className="nl-grid">
+<a className="nl-card" href="/scenes/dev-tools/claude-code/models"><span className="nl-card-title">模型与角色槽位<span aria-hidden="true"> ↗</span></span><span className="nl-card-desc">切换模型，明确 Sonnet、Opus、Haiku 的请求映射。</span></a>
+<a className="nl-card" href="/scenes/dev-tools/claude-code/costs"><span className="nl-card-title">费用与缓存<span aria-hidden="true"> ↗</span></span><span className="nl-card-desc">理解完整上下文、缓存和后台辅助调用。</span></a>
+<a className="nl-card" href="/scenes/dev-tools/claude-code/ide"><span className="nl-card-title">在 IDE 中使用<span aria-hidden="true"> ↗</span></span><span className="nl-card-desc">接入 VS Code 或 JetBrains。</span></a>
+</div>
+
+<details className="nl-legacy-links">
+<summary>旧版章节索引</summary>
+<div>
+<span id="一键安装与配置（推荐）" /><a href="/scenes/dev-tools/claude-code/quick-setup#一键安装与配置（推荐）">一键安装与配置（推荐） →</a>
+<span id="linux-一键安装与配置" /><a href="/scenes/dev-tools/claude-code/quick-setup#linux-一键安装与配置">Linux 一键安装与配置 →</a>
+<span id="windows-一键安装与配置" /><a href="/scenes/dev-tools/claude-code/quick-setup#windows-一键安装与配置">Windows 一键安装与配置 →</a>
+<span id="脚本写入的配置" /><a href="/scenes/dev-tools/claude-code/quick-setup#脚本写入的配置">脚本写入的配置 →</a>
+<span id="手动配置" /><a href="/scenes/dev-tools/claude-code/manual#手动配置">手动配置 →</a>
+<span id="安装-claude-code" /><a href="/scenes/dev-tools/claude-code/manual#安装-claude-code">安装 Claude Code →</a>
+<span id="macos-和-linux-手动配置" /><a href="/scenes/dev-tools/claude-code/manual#macos-和-linux-手动配置">macOS 和 Linux 手动配置 →</a>
+<span id="windows-手动配置" /><a href="/scenes/dev-tools/claude-code/manual#windows-手动配置">Windows 手动配置 →</a>
+<span id="通过-cc-switch-配置" /><a href="/scenes/dev-tools/claude-code/cc-switch#通过-cc-switch-配置">通过 CC-Switch 配置 →</a>
+<span id="安装-cc-switch" /><a href="/scenes/dev-tools/claude-code/cc-switch#安装-cc-switch">安装 CC-Switch →</a>
+<span id="添加-nonelinear-供应商" /><a href="/scenes/dev-tools/claude-code/cc-switch#添加-nonelinear-供应商">添加 NoneLinear 供应商 →</a>
+<span id="切换供应商" /><a href="/scenes/dev-tools/claude-code/cc-switch#切换供应商">切换供应商 →</a>
+<span id="通过-claudecoderouter-配置" /><a href="/scenes/dev-tools/claude-code/router#通过-claudecoderouter-配置">通过 ClaudeCodeRouter 配置 →</a>
+<span id="使用-ccr-配置界面" /><a href="/scenes/dev-tools/claude-code/router#使用-ccr-配置界面">使用 CCR 配置界面 →</a>
+<span id="编辑-config-json" /><a href="/scenes/dev-tools/claude-code/router#编辑-config-json">编辑 config.json →</a>
+<span id="切换模型" /><a href="/scenes/dev-tools/claude-code/models#切换模型">切换模型 →</a>
+<span id="费用与缓存注意事项" /><a href="/scenes/dev-tools/claude-code/costs#费用与缓存注意事项">费用与缓存注意事项 →</a>
+<span id="为什么问一句“您好”，claude-opus-就花费几块钱" /><a href="/scenes/dev-tools/claude-code/costs#为什么问一句“您好”，claude-opus-就花费几块钱">为什么问一句“您好”，Claude Opus 就花费几块钱 →</a>
+<span id="按任务类型选择模型" /><a href="/scenes/dev-tools/claude-code/costs#按任务类型选择模型">按任务类型选择模型 →</a>
+<span id="claude-系列模型的缓存命中率问题" /><a href="/scenes/dev-tools/claude-code/costs#claude-系列模型的缓存命中率问题">Claude 系列模型的缓存命中率问题 →</a>
+<span id="空槽位会使用-claude-code-默认模型名" /><a href="/scenes/dev-tools/claude-code/costs#空槽位会使用-claude-code-默认模型名">空槽位会使用 Claude Code 默认模型名 →</a>
+<span id="闲置或结束后会出现-haiku-槽位的-recap-消耗" /><a href="/scenes/dev-tools/claude-code/costs#闲置或结束后会出现-haiku-槽位的-recap-消耗">闲置或结束后会出现 Haiku 槽位的 recap 消耗 →</a>
+<span id="关闭-claude-code-动态-attribution-header" /><a href="/scenes/dev-tools/claude-code/costs#关闭-claude-code-动态-attribution-header">关闭 Claude Code 动态 attribution header →</a>
+<span id="在-ide-中使用" /><a href="/scenes/dev-tools/claude-code/ide#在-ide-中使用">在 IDE 中使用 →</a>
+<span id="jetbrains-系列（intellij-idea、pycharm、webstorm-等）" /><a href="/scenes/dev-tools/claude-code/ide#jetbrains-系列（intellij-idea、pycharm、webstorm-等）">JetBrains 系列（IntelliJ IDEA、PyCharm、WebStorm 等） →</a>
+<span id="vs-code" /><a href="/scenes/dev-tools/claude-code/ide#vs-code">VS Code →</a>
+</div>
+</details>

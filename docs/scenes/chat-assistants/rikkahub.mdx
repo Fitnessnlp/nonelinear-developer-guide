@@ -1,0 +1,123 @@
+---
+title: "RikkaHub"
+description: "如何在 RikkaHub 中配置并使用 NoneLinear API"
+---
+
+RikkaHub 是一款 Android 原生 LLM 聊天客户端，支持添加 OpenAI 兼容接口。将提供商类型设为 OpenAI，并把 API Base URL 配置为 NoneLinear 的 OpenAI 兼容端点后，即可在 RikkaHub 中调用 NoneLinear 模型。
+
+## 前置要求
+
+- 已安装 RikkaHub Android 客户端。
+- 已获取 NoneLinear API Key：[获取 API Key](https://nonelinear.com.cn/static/apikey.html)。
+- 已确认要使用的模型 ID：[模型列表](https://nonelinear.com.cn/static/models.html)。
+
+## 下载与安装
+
+### 1. 下载 RikkaHub
+
+访问 RikkaHub 下载页面，在 Download 区域选择 **Download from Website**、**Download from Google Play** 或 Android APK。
+
+![RikkaHub 下载页面](/images/rikkahub/download.png)
+
+### 2. 安装 Android APK
+
+如果选择 APK 安装包，下载完成后在手机上打开 APK 并按系统提示完成安装。
+
+![RikkaHub 下载 APK](/images/rikkahub/download-apk.png)
+
+## 配置步骤
+
+### 1. 进入设置
+
+打开 RikkaHub 后，点击左上角菜单按钮打开侧边栏。
+
+![RikkaHub 打开侧边栏](/images/rikkahub/menu.jpg)
+
+在侧边栏底部点击齿轮图标，进入设置页面。
+
+![RikkaHub 进入设置](/images/rikkahub/settings.jpg)
+
+### 2. 添加提供商
+
+在提供商管理页面，点击右上角 **+**，添加新的接口提供商。
+
+![RikkaHub 添加提供商](/images/rikkahub/add-provider.jpg)
+
+在添加提供商弹窗中填写：
+
+| 字段 | 填写内容 |
+| :--- | :--- |
+| 类型 | `OpenAI` |
+| 名称 | `NoneLinear` 或 `非线智能` |
+| API Key | 你的 NoneLinear API Key |
+| API Base Url | `https://api.nonelinear.com.cn/v1` |
+
+填写完成后点击 **添加**。
+
+![RikkaHub 填写提供商配置](/images/rikkahub/provider-config.jpg)
+
+![RikkaHub 完成提供商配置](/images/rikkahub/provider-config-filled.jpg)
+
+<Warning>
+不要在截图、工单、公开仓库或聊天群中暴露真实 API Key。如果怀疑 Key 泄露，请立即在 NoneLinear 控制台删除并重新生成。
+</Warning>
+
+### 3. 同步模型列表
+
+添加提供商后，进入该提供商详情页，切换到底部 **模型** 选项卡。
+
+![RikkaHub 进入模型管理](/images/rikkahub/model-tab.jpg)
+
+点击底部的同步模型图标，拉取当前 API Key 可用的模型列表。
+
+![RikkaHub 同步模型](/images/rikkahub/sync-models.jpg)
+
+### 4. 添加要使用的模型
+
+在可用模型列表底部的搜索框中输入模型关键词，例如 `deepseek`。
+
+![RikkaHub 搜索模型](/images/rikkahub/search-model-1.jpg)
+
+找到要使用的模型，例如 `deepseek-v4-flash`，点击右侧 **+** 添加。
+
+![RikkaHub 添加模型](/images/rikkahub/search-model-2.jpg)
+
+关闭弹窗后，如果模型出现在列表中，说明添加成功。
+
+![RikkaHub 模型添加成功](/images/rikkahub/model-added.jpg)
+
+<Tip>
+你也可以选择其他 NoneLinear 模型，例如 GPT、Claude、Qwen、GLM、豆包等系列模型。以 [模型列表](https://nonelinear.com.cn/static/models.html) 中展示的模型 ID 为准。
+</Tip>
+
+### 5. 切换模型并开始对话
+
+返回聊天主页，点击输入框左下角的模型选择入口。
+
+![RikkaHub 打开模型选择](/images/rikkahub/model-picker-entry.jpg)
+
+在模型选择面板中，找到刚刚创建的 NoneLinear 提供商，并选择已添加的模型。
+
+![RikkaHub 选择模型](/images/rikkahub/select-model.jpg)
+
+发送一条测试消息，如果模型正常回复，说明接入成功。
+
+![RikkaHub 对话测试](/images/rikkahub/chat-test.jpg)
+
+## 常见问题
+
+### 网络错误或请求失败怎么办？
+
+优先检查三项配置：
+
+- API Base Url 是否为 `https://api.nonelinear.com.cn/v1`。
+- API Key 是否完整复制，前后不要带空格。
+- 当前手机网络是否可以访问 NoneLinear API。
+
+### 模型列表为空怎么办？
+
+确认 API Key 有可用模型权限后，回到提供商详情页的 **模型** 选项卡，重新点击同步模型图标。
+
+### 找不到想用的模型怎么办？
+
+检查模型 ID 是否与 [NoneLinear 模型列表](https://nonelinear.com.cn/static/models.html) 完全一致，包括大小写、连字符和版本号。也可以在可用模型列表中输入模型关键词进行搜索。

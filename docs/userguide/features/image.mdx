@@ -1,0 +1,57 @@
+---
+title: "生图模型"
+description: "通过文本描述快速创建高质量美术作品与图像内容"
+---
+
+## 1. 生图模型简介
+生图模型允许用户通过文本提示（Prompt）直接创建图像，或基于现有图像生成变相版本。NoneLinear 支持包括 gpt-image-2、gemini-3-pro-image-preview、gemini-3.1-flash-image-preview、doubao-seedream-4-5-251128 等在内的多种主流模型。
+
+### 提示词（Prompt）输入技巧
+为了生成更高质量的图像，建议精心设计提示词：
+- **具体描述**：详细描述场景细节。例如：“一个宁静的海滩上，夕阳西下，天空呈现橙红色，海浪轻拍沙滩”。
+- **情感与氛围**：加入风格化词汇，如“温馨的”、“神秘的”、“充满活力的”。
+- **风格指定**：明确艺术风格，如“印象派”、“超现实主义”、“赛博朋克”。
+- **避免模糊词汇**：少用“美”、“好”等抽象词，多用具体的材质、光影描述。
+- **使用否定词 (Negative Prompt)**：排除不希望出现的元素，如“不要有船”。
+- **分步骤输入**：对于复杂场景，先生成基础图再调整细节。
+
+## 2. 体验地址
+- **[图像生成 Playground](https://nonelinear.com.cn/static/models.html)**：暂未开放图像的在线可视化生成。
+- **[API 文档](/api/images)**：查看生图接口详情。
+- **[NoneLinear 生图 Skill](/skills/nonelinear-image)**：在 Claude Code、Codex 等 Agent 工具中通过自然语言生成、编辑和融合图片。
+
+## 3. SDK 调用示例
+我们兼容 OpenAI 接口规范，以下是 Python 调用示例：
+
+<Note>
+示例从环境变量 `NONELINEAR_API_KEY` 读取 API Key。运行前先在终端设置：macOS / Linux 执行 `export NONELINEAR_API_KEY="你的 API Key"`，Windows PowerShell 执行 `$env:NONELINEAR_API_KEY="你的 API Key"`。
+</Note>
+
+```python
+import os
+from openai import OpenAI
+
+client = OpenAI(
+    api_key=os.environ["NONELINEAR_API_KEY"],
+    base_url="https://api.nonelinear.com.cn/v1"
+)
+
+model="doubao-seedream-4-0-250828"
+imagesResponse = client.images.generate(
+    model=model,
+    prompt="星际穿越，黑洞，黑洞里冲出一辆支离破碎的复古列车，强视觉冲击力，电影大片，末日既视感，动感，对比色，oc渲染，光线追踪，动态模糊，景深，超现实主义，深蓝，画面通过细腻的丰富的色彩层次塑造主体与场景，质感真实，暗黑风背景的光影效果营造出氛围，整体兼具艺术幻想感，夸张的广角透视效果，耀光，反射，极致的光影，强引力，吞噬",
+    size="2K",
+    response_format="url",
+    extra_body={"watermark": False},
+)
+print(imagesResponse.data[0].url)
+```
+
+
+## 4. 支持模型列表
+您可以访问 **[模型广场](https://nonelinear.com.cn/static/models.html)** 查看完整列表。
+
+---
+**相关链接**
+- [视频生成模型](/userguide/features/video)
+- [模型与能力](/models/overview)

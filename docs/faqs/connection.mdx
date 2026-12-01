@@ -1,0 +1,146 @@
+---
+title: "API 接入与连通性"
+description: "接口地址、模型 ID，以及 Python 和 cURL 连通性验证。"
+---
+
+<span id="q201：平台支持哪些-api-协议与-base-url-端点？" />
+
+<span id="endpoint-addresses" />
+
+## 平台支持哪些 API 协议与 Base URL 端点？
+
+软件要求 **Base URL** 时填第二列，它会自行拼接路径。要求**完整请求地址**时，按协议填第三列。
+
+| 协议 | Base URL | 完整请求地址 |
+|---|---|---|
+| OpenAI Chat Completions | `https://api.nonelinear.com.cn/v1` | `https://api.nonelinear.com.cn/v1/chat/completions` |
+| OpenAI Responses | `https://api.nonelinear.com.cn/v1` | `https://api.nonelinear.com.cn/v1/responses` |
+| Anthropic Messages | `https://api.nonelinear.com.cn/anthropic` | `https://api.nonelinear.com.cn/anthropic/v1/messages` |
+
+返回 404 时，检查地址里是否多了一段 `/v1`，以及软件选择的协议是否与地址对应。
+
+<span id="gemini-protocol" />
+
+## NoneLinear 提供 Gemini 原生接口吗？
+
+目前不提供 Gemini 原生端点。Gemini 对话模型请通过 OpenAI 兼容接口调用：
+
+```text
+Base URL: https://api.nonelinear.com.cn/v1
+```
+
+可使用 OpenAI SDK 或向 `/chat/completions` 发送请求。请求体采用 OpenAI 兼容格式；Google 原生请求结构不能整份直接用于该端点。
+
+具体字段以对应模型和平台接口说明为准，见[多模态输入](/userguide/features/multimodal)。
+
+<span id="extra-parameters" />
+
+## 文档没列出 thinking、temperature 等参数，还能传吗？
+
+可以传入所选模型和接入协议支持的参数；文档未逐项列出，不代表都不支持，也不代表任意原生字段都能直接使用。
+
+- **模型限制**：参数取值和组合以对应模型规范为准。部分模型开启思考后，采样参数会被忽略或受到限制。
+- **协议格式**：Chat Completions、Responses 和 Messages 的参数名称、层级各有规定，不能混用。
+- **SDK 扩展字段**：SDK 未直接声明的参数，通过其提供的扩展请求体机制传入，并检查实际发送的 JSON。
+
+不确定某个参数是否生效时，从最小请求开始逐个添加，再核对响应；思考能力的用法见[推理模型](/userguide/features/reasoning)。
+
+<span id="q202：模型名称（model-id）该如何确认？" />
+
+## 模型名称（Model ID）该如何确认？
+请以 [模型列表](https://nonelinear.com.cn/static/models.html) 中展示的 **完整 Model ID** 为准（严格区分大小写及后缀，例如 `gpt-5.6-luna`、`claude-haiku-4.5`、`deepseek-v4-flash` 等），并确认该模型支持目标接口。请勿根据第三方官网名称自行猜测路由名。
+
+<span id="q203：如何用-python-/-curl-快速验证文本模型连通性？" />
+
+## 如何用 Python / cURL 快速验证文本模型连通性？
+推荐选择当前账号可用的轻量模型，发送单次短文本测试。
+
+**运行准备**：Python 环境需安装 `openai`（`python -m pip install openai`）。Python 与 cURL 均从当前进程环境读取 `NONELINEAR_API_KEY`，请先在同一终端通过安全方式设置并导出有效密钥。仅把密钥写入 `.env` 不会自动加载到下面的示例中。
+
+**Python SDK 验证示例**：
+```python
+import os
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://api.nonelinear.com.cn/v1",
+    api_key=os.environ["NONELINEAR_API_KEY"],
+    timeout=120.0,
+    max_retries=0,
+)
+
+res = client.chat.completions.create(
+    model="deepseek-v4-flash",  # 请替换为控制台模型列表中账号可用的 Model ID
+    messages=[{"role": "user", "content": "请只回复：连接正常"}],
+)
+
+print("响应 ID:", res.id)
+if not res.choices or not (res.choices[0].message.content or "").strip():
+    raise RuntimeError("已收到响应但没有可见正文，请结合响应 ID、结束原因及用量排查")
+print("结束原因:", res.choices[0].finish_reason)
+print("返回内容:", res.choices[0].message.content)
+print("用量明细:", res.usage)
+```
+
+**cURL 命令行验证**：
+```bash
+: "${NONELINEAR_API_KEY:?请先设置并导出 NONELINEAR_API_KEY}"
+curl --silent --show-error --connect-timeout 15 --max-time 120 \
+  --write-out '\nHTTP 状态码: %{http_code}\n' \
+  https://api.nonelinear.com.cn/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $NONELINEAR_API_KEY" \
+  -d '{
+    "model": "deepseek-v4-flash",
+    "messages": [{"role": "user", "content": "请只回复：连接正常"}]
+  }'
+```
+
+成功时应收到 HTTP 200，且 `choices[0].message.content` 包含可见正文；仅收到 HTTP 响应不能证明文本生成成功。示例不设置过低的输出 Token 上限，Python 关闭自动重试，cURL 未启用重试；实际费用可查看响应 `usage` 中的费用字段。
+
+<span id="q204：api-base-url-在浏览器中打不开，是否代表服务故障？" />
+
+## API Base URL 在浏览器中打不开，是否代表服务故障？
+不是。Base URL 是用于客户端拼接具体接口的基础地址。大模型文本生成接口为 HTTP POST 方法，直接在浏览器中通过 GET 方式访问根路径或 `/v1` 返回 404 属于正常 HTTP 表现。验证服务可用性应通过带有有效 `Authorization` 请求头的标准 SDK 或 cURL 命令发起测试。
+
+<span id="q207：进行连通性测试时，为什么强烈建议使用轻量低价模型？" />
+
+## 进行连通性测试时，为什么强烈建议使用轻量低价模型？
+连通测试的核心目标是验证网络路由、API Key 鉴权及客户端参数解析。选用价格低、响应快的轻量模型（如 `deepseek-v4-flash`）并配合简短输入，能以极低成本快速确认链路状态。
+- **注意**：若测试包含思考机制的推理模型，请勿在请求中设置过小的 `max_tokens`（如 `max_tokens=10`），避免因思考过程占满 Token 导致输出正文被截断。
+
+<span id="argon-long-output" />
+
+## Gemini 4 Argon 的回答写到一半就停了，怎样生成长文？
+
+使用 `gemini-4-argon` 的 Chat Completions 接口时，`max_tokens` 是思考和正文共用的输出预算。非流式请求建议把它设在 32,768 以内；打开 `stream: true` 时，建议设在 64,000 以内。需要为正文留出更多空间时，可以调低 `reasoning_effort`，该型号的文档列有 `low`、`medium`、`high` 三档。
+
+这个接口没有原生长文续接。超过单次输出预算时，先让模型列大纲，再按章节分别请求。每次附上总大纲、当前章节目标和上一节摘要，最后合并各节。每个请求单独计费。
+
+<span id="thinking-effort-response" />
+
+## 设置了思考强度，为什么响应里看不到档位？
+
+这是正常的。通过 Anthropic Messages 调用支持自适应思考的 Claude 时，使用 `thinking.type=adaptive` 和 `output_config.effort`；通过 OpenAI 兼容接口调用 Gemini 3.1 Pro Preview 时，使用 `reasoning_effort`。填写模型支持的档位后，NoneLinear 会把设置传给上游并生效。两种接口的响应和平台调用明细都不会显示实际档位。
+
+想间接判断设置是否起作用，可以固定模型、提示词和输出预算，只调整思考档位，再比较几次请求消耗的 token 数。用量差异可以作为参考，无法据此读出某次请求的具体档位。[查看模型支持的思考档位](/userguide/features/reasoning)
+
+<span id="claude-thinking-protocol" />
+
+## 调用 Claude 5.5 时，思考如何计费？怎样查看摘要？
+
+使用 Claude 5.5 的自适应思考时，建议选择 [Anthropic Messages](/api/chat-anthropic)。在这个协议下，思考 token 计入 `output_tokens` 并收费。默认不返回思考摘要，需要时在 `thinking` 中设置 `type: "adaptive"` 和 `display: "summarized"`。
+
+思考强度通过 `output_config.effort` 传给上游，例如设为 `high`。可选档位取决于模型。通过 OpenAI 兼容接口接入时，对这些功能的兼容程度可能不同；需要摘要和强度控制时，请使用上述 Messages 配置。
+
+<span id="model-retirement" />
+
+## 在哪里查看模型即将下线的通知？
+
+计划下线的模型会提前一个月在[模型广场](https://nonelinear.com.cn/static/models.html)标记为「即将下架」。搜索应用正在使用的完整模型 ID 即可查看。需要确认具体停用日期或模型改名后的 ID 时，请联系[技术支持](/faqs/support)。
+
+<span id="response-model-prefix" />
+
+## 为什么请求 claude-fable-5，返回的模型名前面有 pa/？
+
+`pa/` 是平台用来区分渠道的标识，表示这次请求走的是 Google Cloud（GCP）、AWS 等云厂商渠道。这个标识后续会逐步停用。

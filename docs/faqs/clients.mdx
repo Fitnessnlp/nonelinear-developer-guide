@@ -1,0 +1,133 @@
+---
+title: "客户端与开发工具"
+description: "Claude Code、Codex 与客户端配置和辅助调用排查。"
+---
+
+<span id="easyclaw-output-limit" />
+
+## EasyClaw 的回答为什么到 8192 就停止？
+
+先检查 EasyClaw 的最大输出 Token 设置；设为 `8192` 时，生成长度会受这个值限制。
+
+1. 查看当前模型或会话配置中的最大输出 Token。
+2. 在模型支持的输出上限内调大该值，保存后重新发起请求。
+3. 若仍被截断，核对实际请求中的输出限制和响应结束原因，确认设置是否生效。
+
+8192 Token 不等于 8192 个汉字。调大客户端设置也不能突破模型本身的输出上限，见[上下文与最大输出长度的区别](/faqs/cache#context-vs-output)。
+
+<span id="rikkahub-thinking" />
+
+## RikkaHub 调用 Claude，为什么看不到思考内容？
+
+先区分“接口没有返回思考内容”和“客户端没有显示”。是否可见取决于模型与思考参数，以及 RikkaHub 对返回字段的解析和展示支持。
+
+1. **模型配置**：确认模型支持所需思考能力，并按该模型和接入协议启用。
+2. **客户端设置**：检查当前版本是否提供思考内容的显示选项，以及该选项的状态。
+3. **响应对比**：在相同模型、协议和参数下对比直接 API 请求。若响应含思考内容而 RikkaHub 未显示，再排查客户端解析和展示。
+
+仍无法定位时，提供 RikkaHub 版本、模型 ID、协议和脱敏配置，联系[技术支持](/faqs/support)。接入步骤见[RikkaHub 配置](/scenes/chat-assistants/rikkahub)。
+
+
+<span id="q301：claude-code-环境变量如何标准配置？为什么后台明细会出现-haiku-调用记录？" />
+
+## Claude Code 环境变量如何标准配置？为什么后台明细会出现 Haiku 调用记录？
+详细配置请参考 [Claude Code 接入文档](/scenes/dev-tools/claude-code)。
+
+**后台 Haiku 记录说明**：这是 Claude Code 官方客户端的原生机制。客户端在后台执行会话标题生成、轻量意图识别或上下文摘要等辅助任务时，会自动调用 `ANTHROPIC_DEFAULT_HAIKU_MODEL` 槽位对应的模型。
+
+<span id="q302：claude-code-出现缓存命中率偏低，应该如何优化？" />
+
+## Claude Code 出现缓存命中率偏低，应该如何优化？
+
+缓存突然失效或费用上升时，先看[缓存有效期与前缀排查](/faqs/cache#claude-cache-miss)，再检查下面的客户端设置。
+1. **关闭动态 Attribution 头部**：避免客户端在请求中动态插入追踪元数据导致 Prompt Cache 前缀失效。在 `~/.claude/settings.json`（Windows 为 `C:\Users\<用户名>\.claude\settings.json`）已有的 `env` 对象中加入：
+
+   ```json
+   "CLAUDE_CODE_ATTRIBUTION_HEADER": "0"
+   ```
+
+   详见 [Claude Code 接入文档：关闭 Claude Code 动态 attribution header](/scenes/dev-tools/claude-code/costs#关闭-claude-code-动态-attribution-header)。
+
+2. **保持前置指令稳定性**：避免在长会话前置 System Prompt 中频繁插入动态变化的时间戳或随机标识。
+
+<span id="q303：修改了配置文件，为什么客户端仍然请求旧地址或旧模型？" />
+
+## 修改了配置文件，为什么客户端仍然请求旧地址或旧模型？
+1. **排查环境变量优先级**：多数 CLI 工具中终端环境变量优先级高于本地配置文件。修改文件后请重新打开全新终端窗口。
+2. **彻底退出后台进程**：桌面应用或部分 CLI 工具可能存在常驻后台进程，修改配置后需完全关闭进程后再重新启动。
+3. **以控制台调用明细为准**：客户端界面标题有时存在缓存回显，实际请求目标请登录控制台 [调用明细](https://nonelinear.com.cn/static/usage.html) 核对。
+
+<span id="q304：为什么通过-api-接入-codex-/-chatbox-后无法使用官方的联网搜索？" />
+
+## 为什么通过 API 接入 Codex / Chatbox 后无法使用官方的联网搜索？
+NoneLinear API 专注于提供纯粹的高性能模型推理服务。官方订阅版客户端的联网搜索属于其应用层自建的检索服务。若需在 API 接入场景下使用联网能力，推荐在支持的客户端中配置独立的 Search MCP（Model Context Protocol）插件或联网搜索工具。
+
+<span id="q305：codex-桌面版响应缓慢或卡住，终端版可以作为替代吗？" />
+
+## Codex 桌面版响应缓慢或卡住，终端版可以作为替代吗？
+可以。Codex 桌面版在加载复杂扩展、全库代码扫描或大目录索引时本地开销较大，使用终端 CLI 版接入相同配置能够提供更纯粹稳定的执行体验。
+- **优化建议**：检查项目根目录，将 `.git`、`node_modules`、`target`、`dist`、构建产物及大型日志目录加入忽略规则，避免扫描过多非必要上下文。
+
+<span id="q306：codex-提示-`mcp-client-failed-to-start`，会影响普通模型对话吗？" />
+
+## Codex 提示 `MCP client ... failed to start`，会影响普通模型对话吗？
+若报错的 MCP 工具并非当前任务所必需，普通文本对话通常不受影响。排查步骤：
+1. 在终端执行 `codex mcp list` 及 `codex doctor --json` 查看客户端诊断详情；
+2. 暂时禁用或修复异常的 MCP 服务，无需将其误判为 API Key 或模型通道故障。
+
+<span id="q308：没有主动使用插件，为什么后台仍出现额外调用或费用？" />
+
+<span id="background-requests" />
+
+## 没有主动使用插件，为什么后台仍出现额外调用或费用？
+部分开发工具在启动扩展、后台通知程序或 Agent 辅助任务时，会在本地静默发起轻量模型调用。排查方法：
+1. 在控制台导出「调用明细」CSV 查看异常调用的精确时间戳与模型 ID；
+2. 对照客户端配置文件中的 `plugins`、`marketplaces` 与 `mcp_servers`，关闭闲置或未经验证的第三方扩展。
+
+**Claude Code 自动模式**仍按实际 API 用量收费。除了主对话，自动判断时使用的分类器也会调用轻量模型，单价较低。可以在调用明细中按时间和 API Key 核对这两类请求。
+
+**WorkBuddy** 新会话的第一条指令会触发主对话和会话标题生成，所以可能看到两条调用记录。继续同一会话时不会重复生成标题；另开会话时会再次生成。
+
+<span id="desktop-official" />
+
+## Claude Desktop 怎样从 Gateway 切回官方订阅？
+
+1. 打开 CC Switch，进入 **Claude Desktop** 页面。
+2. 点击右上角橙色的 **＋**。
+3. 在「添加供应商」里选择 **Claude Desktop Official**。列表里的普通 Claude API 供应商用于 API 接入。
+4. 添加后，在这张供应商卡片上点击 **切换**。
+5. 完全退出 Claude Desktop，再重新打开。
+
+<span id="codex-effort" />
+
+## 在 CC Switch 里怎样设置 Codex 的默认思考档位？
+
+打开 CC Switch 的 **Codex** 页面，编辑当前供应商。在「模型列表」找到目标型号，展开右侧的 **思考等级**，勾选[该型号支持的档位](/userguide/features/reasoning)。在同一菜单底部选择 **默认等级**，保存后重启 Codex。
+
+![CC Switch 的思考等级菜单，底部可选择默认等级](/images/faq-codex-cc-switch-effort.png)
+
+<span id="cherry-writing" />
+
+## Cherry Studio 与官网试用同一个模型，为什么写出来的文章不同？
+
+可用相同的模型 ID 和写作提示词[直接调用 API](/api/chat-openai)，再与 Cherry Studio 的结果对比。Cherry Studio 可能会在用户提示词前加入助手自带的系统提示词，影响文章风格。
+
+如果要进一步对照，在 Cherry Studio 新建空白对话，检查助手的系统提示词、温度和输出长度，再比较两边的结果。
+
+<span id="codex-old-session" />
+
+## Codex 旧会话一直提示 high demand，新会话却能用，怎么办？
+
+更换接入配置后，Codex 的旧会话仍沿用原来的接入信息，不会自动切换。因此可能出现旧会话反复提示 `high demand`、新会话却能正常使用的情况。新建会话即可使用更新后的配置。
+
+<span id="codex-first-message" />
+
+## 为什么在 Codex 里只发“你好”，就用了很多 token？
+
+正常。Codex 在新会话的首轮请求中还会发送系统提示词、工具定义、已加载的技能和项目上下文，这些都计入输入 token。想查看实际消耗，打开调用明细，分别看这次请求的输入量和输出量。[查看 Codex 的 Token 消耗说明](/scenes/dev-tools/codex-app#token-消耗注意事项)
+
+<span id="claude-code-protocol" />
+
+## Claude Code 直接接入时应该选哪个协议？
+
+选择 **Anthropic Messages** 协议。

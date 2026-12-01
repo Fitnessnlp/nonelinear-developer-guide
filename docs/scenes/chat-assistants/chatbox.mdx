@@ -1,0 +1,95 @@
+---
+title: "Chatbox"
+description: "如何在 Chatbox 中配置并使用 NoneLinear API"
+---
+
+Chatbox 支持添加 OpenAI API 兼容的模型提供方。把提供方配置为 NoneLinear，并填写 NoneLinear 的 API Key、API 主机和模型 ID 后，即可在 Chatbox 中调用 NoneLinear 模型。
+
+## 前置要求
+
+- 已安装 Chatbox。客户端下载地址：[https://chatboxai.app/zh#download](https://chatboxai.app/zh#download)。
+- 已获取 NoneLinear API Key：[获取 API Key](https://nonelinear.com.cn/static/apikey.html)。
+- 已确认要使用的模型 ID：[模型列表](https://nonelinear.com.cn/static/models.html)。
+
+## 配置步骤
+
+### 1. 添加模型提供方
+
+打开 Chatbox，进入 **设置 → 模型提供方**，点击底部 **添加**，新建一个模型提供方。
+
+在弹窗中填写：
+
+| 字段 | 填写内容 |
+| :--- | :--- |
+| 名称 | `NoneLinear` 或 `非线智能` |
+| API 模式 | `OpenAI API 兼容` |
+
+填写完成后点击 **添加**。
+
+![Chatbox 添加 NoneLinear 模型提供方](/images/chatbox_AI_2.jpg)
+
+### 2. 选中 NoneLinear 提供方
+
+添加完成后，在模型提供方列表中选中刚刚创建的 **NoneLinear**。右侧会出现 NoneLinear 的配置面板。
+
+![Chatbox 选中 NoneLinear 模型提供方](/images/chatbox_AI_1.jpg)
+
+### 3. 填写 API Key 和 API 主机
+
+在 NoneLinear 配置面板中填写：
+
+| 字段 | 填写内容 |
+| :--- | :--- |
+| API 密钥 | 你的 NoneLinear API Key |
+| API 主机 | `https://api.nonelinear.com.cn/v1` |
+| API 路径 | 保持默认 `/chat/completions` |
+
+Chatbox 会在下方预览完整请求地址：`https://api.nonelinear.com.cn/v1/chat/completions`。
+
+![Chatbox 配置 NoneLinear API Key 和 API 主机](/images/chatbox_AI_3.jpg)
+
+<Warning>
+不要在截图、工单、公开仓库或聊天群中暴露真实 API Key。如果怀疑 Key 泄露，请立即在 NoneLinear 控制台删除并重新生成。
+</Warning>
+
+### 4. 新建模型并测试
+
+在 **模型** 区域点击 **新建**，添加要使用的 NoneLinear 模型。模型 ID 必须与 NoneLinear 模型列表中的 ID 完全一致。
+
+示例填写：
+
+| 字段 | 示例 |
+| :--- | :--- |
+| 模型 ID | `deepseek-v4-flash` |
+| 显示名称 | `deepseek-v4-flash` |
+| 模型类型 | `聊天` |
+
+如果该模型支持推理或工具调用，可以按需勾选 **推理**、**工具使用** 等能力。填写完成后点击 **测试模型**，看到 **测试成功** 后点击 **保存**。
+
+![Chatbox 添加并测试 NoneLinear 模型](/images/chatbox_AI_4.jpg)
+
+<Tip>
+你也可以配置其他 NoneLinear 模型，例如 GPT、Claude、Qwen、GLM、豆包等系列模型。以 [模型列表](https://nonelinear.com.cn/static/models.html) 中展示的模型 ID 为准。
+</Tip>
+
+### 5. 切换到 NoneLinear 模型
+
+回到 Chatbox 对话界面，在模型选择器中选择刚刚添加的 NoneLinear 模型，然后发送一条测试消息。如果模型正常回复，说明接入成功。
+
+## 常见问题
+
+### 为什么点击检查时提示需要先添加模型？
+
+Chatbox 的连接检查依赖模型列表。如果当前提供方下还没有任何模型，可能会提示 **添加至少一个模型以检查连接**。先完成 **新建模型并测试**，再回到提供方配置页检查连接。
+
+### API 主机应该填到哪里？
+
+API 主机填写 `https://api.nonelinear.com.cn/v1`，不要把 `/chat/completions` 一起填进去。`/chat/completions` 保持在 **API 路径** 字段即可。
+
+### 模型测试失败怎么办？
+
+优先检查三项：
+
+- API Key 是否完整复制，前后不要带空格。
+- API 主机是否为 `https://api.nonelinear.com.cn/v1`。
+- 模型 ID 是否与 [NoneLinear 模型列表](https://nonelinear.com.cn/static/models.html) 完全一致，包括大小写、连字符和版本号。

@@ -1,0 +1,322 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "mint",
+  "css": [
+    "style.css"
+  ],
+  "name": "非线智能-NoneLinear技术文档",
+  "logo": {
+    "light": "/logo/company.png",
+    "dark": "/logo/company.png",
+    "href": "https://nonelinear.com.cn/static/home.html"
+  },
+  "colors": {
+    "primary": "#AD5037",
+    "light": "#AD5037",
+    "dark": "#AD5037"
+  },
+  "appearance": {
+    "default": "light",
+    "strict": true
+  },
+  "favicon": "/favicon.svg",
+  "navigation": {
+    "global": {
+      "anchors": [
+        {
+          "anchor": "官网首页",
+          "href": "https://nonelinear.com.cn",
+          "icon": "/logo/company.png"
+        }
+      ]
+    },
+    "languages": [
+      {
+        "language": "zh",
+        "default": true,
+        "tabs": [
+          {
+            "tab": "快速开始",
+            "groups": [
+              {
+                "group": "开始使用",
+                "pages": [
+                  "index",
+                  "quickstart"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "工具接入",
+            "groups": [
+              {
+                "group": "工具目录",
+                "pages": [
+                  "scenes/overview"
+                ]
+              },
+              {
+                "group": "编程工具",
+                "pages": [
+                  {
+                    "group": "Claude Code",
+                    "pages": [
+                      "scenes/dev-tools/claude-code",
+                      "scenes/dev-tools/claude-code/quick-setup",
+                      "scenes/dev-tools/claude-code/manual",
+                      "scenes/dev-tools/claude-code/cc-switch",
+                      "scenes/dev-tools/claude-code/router",
+                      "scenes/dev-tools/claude-code/models",
+                      "scenes/dev-tools/claude-code/costs",
+                      "scenes/dev-tools/claude-code/ide"
+                    ]
+                  },
+                  "scenes/dev-tools/codex-app",
+                  "scenes/dev-tools/opencode",
+                  "scenes/dev-tools/reasonix",
+                  "scenes/dev-tools/cline",
+                  "scenes/dev-tools/trae"
+                ]
+              },
+              {
+                "group": "办公与 Agent",
+                "pages": [
+                  "scenes/productivity-tools/workbuddy",
+                  "scenes/dev-tools/claude-cowork",
+                  "scenes/dev-tools/openclaw",
+                  "scenes/dev-tools/hermes-agent"
+                ]
+              },
+              {
+                "group": "聊天客户端",
+                "pages": [
+                  "scenes/chat-assistants/cherry-studio",
+                  "scenes/chat-assistants/chatbox",
+                  "scenes/chat-assistants/rikkahub"
+                ]
+              },
+              {
+                "group": "工作流",
+                "pages": [
+                  "scenes/dev-tools/dify",
+                  "scenes/dev-tools/langbot"
+                ]
+              },
+              {
+                "group": "官方 Skills",
+                "pages": [
+                  "skills/nonelinear-image"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "API 参考",
+            "groups": [
+              {
+                "group": "接入规范",
+                "pages": [
+                  "api/intro"
+                ]
+              },
+              {
+                "group": "模型接口",
+                "pages": [
+                  "api/chat-openai",
+                  "api/chat-anthropic",
+                  "api/images",
+                  "api/videos",
+                  "api/embeddings"
+                ]
+              },
+              {
+                "group": "平台接口",
+                "pages": [
+                  "api/models",
+                  "api/billing",
+                  "api/apikeys",
+                  "api/apikey-groups",
+                  "api/apikey-ip-whitelist"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "模型与能力",
+            "groups": [
+              {
+                "group": "能力概览",
+                "pages": [
+                  "models/overview",
+                  "userguide/features/llm",
+                  "userguide/features/multimodal",
+                  "userguide/features/image",
+                  "userguide/features/video"
+                ]
+              },
+              {
+                "group": "生图模型",
+                "pages": [
+                  "models/images/overview",
+                  "models/images/gpt-image",
+                  "models/images/gemini",
+                  "models/images/seedream",
+                  "models/images/qwen",
+                  "models/images/wan",
+                  "models/images/kling",
+                  "models/images/glm",
+                  "models/images/minimax",
+                  "models/images/flux",
+                  "models/images/riverflow",
+                  "models/images/stability",
+                  "models/images/step",
+                  "models/images/vidu",
+                  "models/images/luma",
+                  "models/images/reve"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "开发指南",
+            "groups": [
+              {
+                "group": "开发基础",
+                "pages": [
+                  "userguide/overview",
+                  "userguide/features/stream",
+                  "userguide/features/function-calling",
+                  "userguide/features/reasoning"
+                ]
+              },
+              {
+                "group": "生图任务",
+                "pages": [
+                  "guides/images/text-to-image",
+                  "guides/images/image-edit",
+                  "guides/images/multi-image",
+                  "guides/images/transparent",
+                  "guides/images/sequential"
+                ]
+              },
+              {
+                "group": "框架集成",
+                "pages": [
+                  "scenes/frameworks/langchain",
+                  "scenes/frameworks/langgraph",
+                  "scenes/frameworks/agno"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "帮助中心",
+            "groups": [
+              {
+                "group": "排查问题",
+                "pages": [
+                  "faqs/overview",
+                  "faqs/error-handling",
+                  "faqs/rate-limits",
+                  "faqs/troubleshooting",
+                  "faqs/images"
+                ]
+              },
+              {
+                "group": "使用与费用",
+                "pages": [
+                  "faqs/account",
+                  "faqs/connection",
+                  "faqs/clients",
+                  "faqs/cache",
+                  "faqs/billing",
+                  "faqs/invoice",
+                  "faqs/support"
+                ]
+              },
+              {
+                "group": "法律条款",
+                "pages": [
+                  "legal/terms",
+                  "legal/privacy"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "navbar": {
+    "links": [
+      {
+        "label": "评测诊断",
+        "href": "https://nonelinear.com.cn/static/eval.html"
+      },
+      {
+        "label": "模型广场",
+        "href": "https://nonelinear.com.cn/static/models.html"
+      },
+      {
+        "label": "模型选型及观测",
+        "href": "https://nonelinear.com.cn/static/task-create.html"
+      },
+      {
+        "label": "关于我们",
+        "href": "https://nonelinear.com.cn/static/about.html"
+      },
+      {
+        "label": "文档",
+        "href": "/"
+      },
+      {
+        "label": "blog",
+        "href": "https://blogs.nonelinear.com.cn/blog/"
+      }
+    ],
+    "primary": {
+      "type": "button",
+      "label": "进入控制台",
+      "href": "https://nonelinear.com.cn"
+    }
+  },
+  "footer": {
+    "socials": {
+      "github": "https://github.com/nonelinear"
+    },
+    "links": [
+      {
+        "header": "NoneLinear",
+        "items": [
+          {
+            "label": "服务协议",
+            "href": "/legal/terms"
+          },
+          {
+            "label": "隐私政策",
+            "href": "/legal/privacy"
+          },
+          {
+            "label": "帮助中心",
+            "href": "/faqs/overview"
+          }
+        ]
+      }
+    ]
+  },
+  "background": {
+    "color": {
+      "light": "#F6F6F5",
+      "dark": "#F6F6F5"
+    }
+  },
+  "search": {
+    "prompt": "搜索文档、模型或报错…"
+  },
+  "contextual": {
+    "options": [
+      "copy"
+    ]
+  }
+}

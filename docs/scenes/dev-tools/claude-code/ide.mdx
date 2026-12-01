@@ -1,0 +1,81 @@
+---
+title: "在 IDE 中使用"
+description: "Claude Code 接入 NoneLinear：在 IDE 中使用。"
+---
+
+<span id="在-ide-中使用" />
+
+[← Claude Code 概览](/scenes/dev-tools/claude-code) · [配置成功后如何验证](/scenes/dev-tools/claude-code#验证配置)
+
+
+使用 Claude Code IDE 插件前，需要先安装 Claude Code CLI。
+- 如果已经按上文任一方式配置好 Claude Code CLI，可以直接安装并使用 IDE 插件。
+- 如果希望在 VS Code 插件里单独填写配置，可以参考下面的 VS Code 示例。
+
+## JetBrains 系列（IntelliJ IDEA、PyCharm、WebStorm 等）
+
+1. 进入 **Settings** → **Plugins** → **Marketplace**。
+2. 搜索 **"Claude Code"** 并安装。
+3. 重启后，点击右上角的图标开始使用。
+
+<img src="/images/pycharm_claude.png" alt="JetBrains 插件界面" loading="lazy" decoding="async" />
+
+单击 Claude Code 图标，进入 Claude Code 页面开始使用。
+
+
+## VS Code
+
+1. 在扩展市场搜索 Claude Code，安装这个插件：
+
+<img src="/images/vs_code_plugin.png" alt="VS 插件界面" loading="lazy" decoding="async" />
+
+2. 安装好之后，打开插件的配置，如下图所示：
+
+<img src="/images/vs_code_2.png" alt="VS 插件界面" loading="lazy" decoding="async" />
+
+3. 填入以下信息。请将 `你的 NoneLinear API Key` 替换为实际 API Key；示例中的模型 ID 可以直接复制使用，如需更换模型，请到 [模型列表](https://nonelinear.com.cn/static/models.html) 查询对应模型 ID。
+
+```json
+{
+    "claudeCode.preferredLocation": "panel",
+    "claudeCode.environmentVariables": [
+
+        {
+            "name":"ANTHROPIC_BASE_URL",
+            "value":"https://api.nonelinear.com.cn/anthropic"
+        },
+        {
+            "name":"ANTHROPIC_AUTH_TOKEN",
+            "value":"你的 NoneLinear API Key"
+        },
+        {
+            "name": "ANTHROPIC_MODEL",
+            "value": "gpt-5.5"
+        },
+        {
+            "name": "ANTHROPIC_DEFAULT_OPUS_MODEL",
+            "value": "claude-opus-4.8"
+        },
+        {
+            "name": "ANTHROPIC_DEFAULT_SONNET_MODEL",
+            "value": "gpt-5.5"
+        },
+        {
+            "name": "ANTHROPIC_DEFAULT_HAIKU_MODEL",
+            "value": "deepseek-v4-pro"
+        },
+        {
+            "name": "CLAUDE_CODE_ATTRIBUTION_HEADER",
+            "value": "0"
+        }
+    ],
+    "workbench.colorTheme": "Default Light Modern"
+}
+```
+
+需要注意的是，`ANTHROPIC_MODEL` 和 `ANTHROPIC_DEFAULT_SONNET_MODEL` 建议保持为同一个模型，因为 Claude Code 的 `/model` 切换中会使用这个默认主模型槽位。
+
+<img src="/images/vs_code_3.png" alt="VS 插件界面" loading="lazy" decoding="async" />
+
+4. 点击 VS Code 右上角的 Claude Code 图标，进入 Claude Code 页面，即可开始使用。
+

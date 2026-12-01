@@ -1,0 +1,53 @@
+---
+title: "数据与计费"
+description: "对话数据、按量计费与费用查询。"
+---
+
+<span id="quota" />
+
+## 设置了消费限额，为什么仍然会超额？
+
+限额在请求发起时校验，费用在请求完成后结算。已通过校验的请求会继续执行，不会因为生成途中达到限额而被截断；结算费用超过剩余额度时，就可能出现超额。
+
+- **控制单次消耗**：减少不必要的输入，设置合适的最大输出 Token。
+- **限制模型单价**：为 API Key 设置输入、输出价格档位，减少误用高单价模型。
+- **预留结算余量**：结合单次请求消耗和并发情况，把 Key 限额设在业务预算以内，并定期核对[调用明细](https://nonelinear.com.cn/static/usage.html)。
+
+限额不能代替密钥保护。怀疑 Key 泄露时，应及时更换并删除泄露的 Key，见[账号与 API Key](/faqs/account)。
+
+
+<span id="monthly-limit" />
+
+## API Key 的每月限额按自然月计算吗？
+
+按自然月计算。在 [API Key 管理](https://nonelinear.com.cn/static/apikey.html)设置的每月限额适用于该 Key 当月的消费。
+
+<span id="q702：平台会持久化保存完整的对话正文吗？" />
+
+## 平台会持久化保存完整的对话正文吗？
+控制台调用明细仅展示用于计费审计与对账的元数据（包括请求时间、API Key 标识、Model ID、Token 消耗等），平台不持久化存储客户的具体业务对话正文。
+
+
+<span id="q703：平台是按量计费还是套餐制？如何查询消耗？" />
+
+## 平台是按量计费还是套餐制？如何查询消耗？
+平台采用透明的 **按量计费（Pay-as-you-go）** 模式，具体单价以 [模型列表与价格](https://nonelinear.com.cn/static/models.html) 为准。
+- **账单核对**：管理员可随时在 [费用统计](https://nonelinear.com.cn/static/cost.html) 查看全局消耗，在 [账户余额](https://nonelinear.com.cn/static/balance.html) 查看实时余额，并在 [调用明细](https://nonelinear.com.cn/static/usage.html) 中按请求 ID 核对单次调用明细并支持按 Key 导出 CSV 对账单。
+
+<span id="request-cost" />
+
+## 费用统计只显示汇总，怎样导出逐次调用和缓存费用？
+
+进入[调用明细](https://nonelinear.com.cn/static/usage.html)，按时间和 API Key 找到请求，点击请求 ID 查看耗时、缓存命中率、缓存 token 数和写入量。需要逐笔对账时，按 Key 导出 CSV，即可核对请求时间、token 用量和费用。即使费用统计页的任务 ID 显示为 `__no_task_id__`，也可以在这里找到单次调用。
+
+![控制台侧栏的调用明细入口](/images/faq-usage-menu.png)
+
+**缓存没命中，为什么一次请求会很贵？** 长上下文可能让整次请求进入更高的计价档位。先从模型价格表查出该次调用适用的档位，再分别计算普通输入、缓存读取、缓存写入和输出的费用。已按缓存写入计价的输入只算一次。
+
+举例：若一笔请求有 476,973 个输入 token，其中 476,970 个写入缓存、3 个按普通输入计，另有 342 个输出 token；假设写入、普通输入、输出的单价依次为每百万 token 35、28、105 元，这一笔就是 `(476970 × 35 + 3 × 28 + 342 × 105) ÷ 1000000 = 16.729944` 元。核对自己的账单时，换成该请求的实际单价和用量。
+
+<span id="haiku-input-tier" />
+
+## Haiku 5.5 的 10 万 token 阶梯按哪一项计算？
+
+看单次请求的 `input_tokens`。恰好 100,000 个输入 token 仍在第一档，100,001 个进入第二档。跨档后，整次请求按第二档价格表结算，输入、输出、缓存各自使用该行对应的单价。当前价格见[模型广场](https://nonelinear.com.cn/static/models.html)中 `claude-haiku-5.5` 的详情。

@@ -1,0 +1,113 @@
+---
+title: "通过 ClaudeCodeRouter 配置"
+description: "Claude Code 接入 NoneLinear：通过 ClaudeCodeRouter 配置。"
+---
+
+<span id="通过-claudecoderouter-配置" />
+
+[← Claude Code 概览](/scenes/dev-tools/claude-code) · [配置成功后如何验证](/scenes/dev-tools/claude-code#验证配置)
+
+
+ClaudeCodeRouter（CCR）使用 OpenAI Compatible 格式接入，适合需要在 Claude Code 中接入 OpenAI Compatible 接口，或需要多供应商、多模型路由的场景。使用前请先按[安装 Claude Code](/scenes/dev-tools/claude-code/manual#安装-claude-code) 安装 Claude Code CLI。
+
+先安装 ClaudeCodeRouter：
+
+```bash
+npm install -g @musistudio/claude-code-router
+```
+
+配置 API 有两种方式，一种通过 CCR 的配置界面，另一种则是通过 `config.json`，选择其中一种即可。
+
+<Warning>
+通过 CCR 配置后，必须使用 `ccr code` 命令启动，而不是 `claude` 命令。
+</Warning>
+
+## 使用 CCR 配置界面
+
+启动配置界面：
+
+```bash
+ccr ui
+```
+
+浏览器会自动打开配置界面，然后就可以添加模型供应商：
+- 在配置界面中，点击"添加供应商"。
+
+<img src="/images/ccr_ui.jpg" alt="ccr ui界面" loading="lazy" decoding="async" />
+
+- 填写以下信息：
+    - **供应商**：填写 `nonelinear`
+    - **API 完整地址**：填写 `https://api.nonelinear.com.cn/v1/chat/completions`
+    - **API 密钥**：在 [NoneLinear 官网](https://nonelinear.com.cn/static/apikey.html) 获取。
+    - **模型**：可以在 [模型列表](https://nonelinear.com.cn/static/models.html) 找到想要的模型，填入，然后点击“保存”。
+
+<img src="/images/ccr_provider.png" alt="填写信息" loading="lazy" decoding="async" />
+
+上述配置保存后，在页面右侧配置路由信息。
+
+<img src="/images/ccr_saver.png" alt="多个模型" loading="lazy" decoding="async" />
+
+如果你有多个模型可用：
+- **主模型**：使用较强的模型（如 deepseek-v4-pro、GLM-5.1 等）
+- **后台/思考模型**：可以使用同一个模型或稍弱的模型
+- **长上下文模型**：选择支持长上下文的模型
+
+如果只有一个模型，所有路由都选择同一个供应商即可。配置完成后，点击 "保存并重启"。
+
+然后执行 `ccr code` 启动 Claude Code。收到回复即表示路由已连通。
+
+
+## 编辑 config.json
+
+进入 `.claude-code-router` 文件夹：
+
+```bash
+cd ~/.claude-code-router
+```
+
+使用编辑器打开并编辑 `config.json` 文件（下面的模型仅供参考），将 `NoneLinear 的 API Key` 替换为实际 API Key：
+
+```json
+{
+  "PORT": 3456,
+  "Providers": [
+    {
+      "name": "nonelinear",
+      "api_base_url": "https://api.nonelinear.com.cn/v1/chat/completions",
+      "api_key": "NoneLinear 的 API Key",
+      "models": [
+        "DeepSeek-V3.2",
+        "claude-sonnet-4.5"
+      ]
+    }
+  ],
+  "Router": {
+    "longContextThreshold": 60000,
+    "default": "nonelinear,DeepSeek-V3.2",
+    "background": "nonelinear,claude-sonnet-4.5",
+    "think": "nonelinear,claude-sonnet-4.5",
+    "longContext": "nonelinear,claude-sonnet-4.5",
+    "webSearch": "nonelinear,claude-sonnet-4.5"
+  }
+}
+```
+
+如果使用 vim 编辑：
+- 终端输入命令：`vim config.json`
+- 输入 `i` 切换到输入模式，在光标当前位置开始输入文本
+- 添加上述 JSON 配置内容，可以根据自己需要选择合适的模型
+- 编辑好之后，按 `Esc` 退出编辑模式，接着输入 `:w` 保存文件，再输入 `:q` 退出 vim 编辑器
+
+然后重启 CCR：
+
+```bash
+ccr start
+```
+
+启动 Claude Code 时输入：
+
+```bash
+ccr code
+```
+
+进入对话界面后，发送一条简短消息验证路由。

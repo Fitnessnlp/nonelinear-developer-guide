@@ -1,0 +1,300 @@
+---
+title: "WorkBuddy"
+description: "通过一键脚本或手动配置，在 WorkBuddy 中接入 NoneLinear 模型"
+---
+
+WorkBuddy 支持接入 NoneLinear 的 OpenAI 兼容模型。可以根据系统选择一键脚本配置，或直接在 WorkBuddy 界面中手动添加，配置完成后即可在新建任务中选用对应模型。
+
+| 使用方式 | 从这里开始 |
+|---|---|
+| Windows，使用 PowerShell 配置 | [Windows 一键配置](#windows-一键配置) |
+| MacBook / macOS，使用终端配置 | [macOS 一键配置](#macos-一键配置) |
+| 在 WorkBuddy 界面中填写参数 | [手动配置](#手动配置) |
+
+<span id="前置要求" />
+
+准备好 [NoneLinear API Key](https://nonelinear.com.cn/static/apikey.html)。Windows 或手动配置方式需先安装并登录 [WorkBuddy](https://www.codebuddy.cn/work/#download-section)；macOS 一键配置会在未安装时自动下载安装。下面三种方式任选一种即可。
+
+一键配置支持一次添加或更新多个模型。同一批使用一个 API Key，每个模型分别发送一次正常计费的简短请求，全部验证成功后才备份并写入；任一模型失败，本批次不写入。
+
+## Windows 一键配置
+
+开始前，等待任务结束，再从 Windows 右下角托盘退出 WorkBuddy。
+
+### 1. 打开 PowerShell，运行命令
+
+在 Windows 开始菜单搜索 **PowerShell**，运行以下命令：
+
+```powershell
+& ([scriptblock]::Create((Invoke-RestMethod -Uri 'https://docs.nonelinear.com.cn/downloads/workbuddy-setup-windows.ps1' -ErrorAction Stop)))
+```
+
+**备用下载**　如果上面的脚本下载失败，运行下面这条命令。
+
+```powershell
+& ([scriptblock]::Create((Invoke-RestMethod -Uri 'https://nonelinear.readthedocs.io/downloads/workbuddy-setup-windows.ps1' -ErrorAction Stop)))
+```
+
+看到 `NoneLinear WorkBuddy Setup 0.2.0 (Windows)` 后，在菜单中输入 `1`（`Add / update models`）并按回车。
+
+下面以同时添加 `deepseek-v4.1-flash` 和 `gpt-6-luna` 为例。
+
+![Windows WorkBuddy 配置菜单：选择 1 添加或更新模型](/images/workbuddy-windows-setup-menu.png)
+
+[查看大图](/images/workbuddy-windows-setup-menu.png)
+
+### 2. 选择模型，输入 API Key
+
+输入多个模型序号或完整模型 ID，用逗号或空格分隔，例如 `1,3,6`。也可以混合输入，如 `1,gpt-6-luna`，或直接填写列表外的完整模型 ID。重复选择会自动合并；直接按回车只选 `deepseek-v4.1-flash`。
+
+<span id="可选模型" />
+
+默认列表如下，可同时选择多个：
+
+| 序号 | 模型 ID |
+|---|---|
+| 1 | `deepseek-v4.1-flash`（默认） |
+| 2 | `gpt-6-luna` |
+| 3 | `gpt-6.1-sol` |
+| 4 | `gpt-5.6-terra` |
+| 5 | `deepseek-v4-pro` |
+| 6 | `glm-5.3` |
+
+脚本会逐个检查所选模型的连通性和工具调用，显示每项“通过”或“失败”；全部通过后才统一写入。失败时会列出模型 ID，请按报错处理或移除失败项后重试。脚本会开启“工具调用”、关闭“自定义协议”；更新已有模型时，其余高级选项保持不变。如模型支持图片输入或推理模式，可在配置后进入 WorkBuddy 的 **设置 → 模型** 按需勾选。
+
+![Windows WorkBuddy 模型菜单：可输入多个序号或完整模型 ID](/images/workbuddy-windows-setup-models.png)
+
+[查看大图](/images/workbuddy-windows-setup-models.png)
+
+出现 `Paste your NoneLinear API Key (hidden)` 提示时，**请用鼠标右键粘贴，不要按 Ctrl+V**，粘贴后按回车（Key 不会明文显示，部分窗口会显示星号）。
+
+![Windows PowerShell 输入 Key 前显示鼠标右键粘贴提醒](/images/workbuddy-windows-setup-key.png)
+
+[查看大图](/images/workbuddy-windows-setup-key.png)
+
+<span id="3-等待配置成功" />
+<span id="选择模型并验证" />
+
+### 3. 选择模型并验证
+
+每个模型显示 `[PASS]`，并看到 `[OK] Added / updated:` 和本次所选的模型列表，表示检查通过且配置已保存。下图中，重复选择的 `deepseek-v4.1-flash` 已自动合并，实际检查并保存了两个模型。
+
+![两个模型分别通过检查，WorkBuddy 配置保存成功](/images/workbuddy-windows-setup-complete.png)
+
+[查看大图](/images/workbuddy-windows-setup-complete.png)
+
+1. 打开 WorkBuddy（首次使用按提示登录），点击 **新建任务**。
+2. 展开输入框下方的模型选择器，在 **自定义模型 / Custom models** 分组下选择刚配置的模型。
+3. 发送一条简单消息，收到回复后核对消息底部显示的模型名称。
+
+![Windows WorkBuddy 自定义模型分组中同时显示 deepseek-v4.1-flash 和 gpt-6-luna](/images/workbuddy-windows-custom-models.png)
+
+[查看大图](/images/workbuddy-windows-custom-models.png)
+
+```text
+你好，请只回复“WorkBuddy 接入成功”
+```
+
+如果模型选择器仍停留在“快速”等默认档位，请先手动切换到刚添加的自定义模型（新增模型不会自动替换已有会话的模型设置）。
+
+![Windows WorkBuddy 使用 gpt-6-luna 回复接入成功](/images/workbuddy-windows-one-click-success.png)
+
+[查看大图](/images/workbuddy-windows-one-click-success.png)
+
+
+### 更新或恢复（可选）
+
+<span id="更换模型或-api-key" />
+<span id="恢复原配置" />
+
+配置成功后可直接使用，只有需要调整或撤销配置时才执行以下操作。
+
+从 Windows 右下角托盘退出 WorkBuddy，再次运行本节开头的完整 PowerShell 命令：
+
+| 菜单选项 | 用途 |
+|---|---|
+| `1` — Add / update models | 添加模型或更换 Key；配置后在 WorkBuddy 中选择对应模型。 |
+| `2` — Restore the original model configuration | 撤销一键配置，恢复首次配置前的模型设置。 |
+
+配置通常保存在用户目录的 `.workbuddy/models.json`，备份也在该目录下；设置了自定义目录时，以脚本显示的路径为准。配置与备份可能含 Key，请勿公开分享。
+
+### Windows 配置遇到问题
+
+<span id="提示-workbuddy-仍在运行怎么办？" />
+<span id="模型检查失败怎么办？" />
+
+| 提示或现象 | 处理方式 |
+|---|---|
+| 提示 WorkBuddy 仍在运行 | 从系统托盘退出应用；只关闭窗口可能仍在后台运行。 |
+| 同名模型使用了其他接口 | 脚本不会覆盖其他提供商；先到 WorkBuddy 设置中检查该模型。 |
+| 模型检查失败 | 按错误信息核对 Key、模型权限、账户余额；网络或证书错误则检查终端网络。 |
+
+仍无法解决时，向[技术支持](/faqs/support)提供系统、WorkBuddy 版本、模型 ID 和报错信息，不要发送 Key。
+
+## macOS 一键配置
+
+支持 macOS 12 及以上版本，Apple 芯片和 Intel 均可使用。未安装 WorkBuddy 时会自动下载官方安装包，校验签名后安装到当前用户的 `~/Applications`；已安装时直接复用，不自动升级。
+
+### 1. 打开终端，运行一键配置命令
+
+如果 WorkBuddy 已在运行，先从顶部菜单栏退出；然后在终端复制并运行下面的整条命令：
+
+```bash
+curl -fsSL https://docs.nonelinear.com.cn/downloads/nonelinear-setup-unix.sh | bash -s -- --client workbuddy
+```
+
+**备用下载**　如果上面的脚本下载失败，运行下面这条命令。
+
+```bash
+curl -fsSL https://nonelinear.readthedocs.io/downloads/nonelinear-setup-unix.sh | bash -s -- --client workbuddy
+```
+
+命令会自动下载适合当前 Mac 的配置工具，校验后打开菜单。首次选择 `1` 时，如未安装 WorkBuddy，会先自动安装，再继续选择模型。添加模型、更新和恢复都从这个菜单操作。
+
+### 2. 选择模型，输入 API Key
+
+在操作菜单中选择 `1`（添加或更新配置），再输入多个序号或完整模型 ID，用逗号或空格分隔，例如 `1,3,6` 或 `1,gpt-6-luna`。也可填写列表外的完整模型 ID；重复选择会自动合并，直接按回车只选 `deepseek-v4.1-flash`。
+
+默认列表如下，可同时选择多个：
+
+| 序号 | 模型 ID |
+|---|---|
+| 1 | `deepseek-v4.1-flash`（默认） |
+| 2 | `gpt-6-luna` |
+| 3 | `gpt-6.1-sol` |
+| 4 | `gpt-5.6-terra` |
+| 5 | `deepseek-v4-pro` |
+| 6 | `glm-5.3` |
+
+脚本会逐个检查所选模型的连通性和工具调用，显示每项“通过”或“失败”；全部通过后才统一写入。失败时会列出模型 ID，请按报错处理或移除失败项后重试。脚本会开启“工具调用”、关闭“自定义协议”；更新已有模型时，其余高级选项保持不变。如模型支持图片输入或推理模式，可在配置后进入 WorkBuddy 的 **设置 → 模型** 按需勾选。
+
+出现 `粘贴 NoneLinear API Key（隐藏输入）` 提示时，粘贴 Key 并按回车。终端不会显示字符或星号，无需重复粘贴。
+
+### 3. 选择模型并验证
+
+看到 `配置成功：` 和本次所选的模型列表后，按以下步骤验证：
+
+1. 打开 WorkBuddy（首次使用按提示登录），点击 **新建任务**。
+2. 展开输入框下方的模型选择器，在 **自定义模型 / Custom models** 分组下选择刚配置的模型。
+3. 发送一条简单消息，收到回复后核对消息底部显示的模型名称。
+
+```text
+你好，请只回复“WorkBuddy 接入成功”
+```
+
+如果模型选择器仍停留在“快速”等默认档位，请先手动切换到刚添加的自定义模型（新增模型不会自动替换已有会话的模型设置）。
+
+
+### 更新或恢复（可选）
+
+退出 WorkBuddy，再次运行本节开头的完整一键配置命令，仍然会进入同一个菜单：
+
+| 输入 | 操作 |
+|---|---|
+| `1` | 添加或更新配置：选择模型，输入新 Key。 |
+| `2` | 恢复原配置：撤销一键配置，回到首次配置前的模型设置。 |
+
+只有需要撤销配置时才选 `2`，正常使用不需要恢复。恢复配置不会卸载 WorkBuddy。
+
+配置通常位于 `~/.workbuddy/models.json`，备份也在该目录下；如果设置了 `WORKBUDDY_CONFIG_DIR` 或 `CODEBUDDY_CONFIG_DIR`，以脚本显示的路径为准。配置与备份可能含 Key，请勿公开分享。
+
+### macOS 配置遇到问题
+
+<span id="提示-python-版本不满足要求怎么办？" />
+
+| 提示或现象 | 处理方式 |
+|---|---|
+| 下载或安装校验失败 | 检查网络后，重新运行本节开头的完整命令；不要跳过文件或应用签名校验。 |
+| 提示 WorkBuddy 仍在运行 | 从顶部 WorkBuddy 菜单选择退出；点击窗口红叉不会退出应用。 |
+| 同名模型使用了其他接口 | 脚本不会覆盖其他提供商；先到 WorkBuddy 设置中检查该模型。 |
+| 模型检查失败 | 按错误信息核对 Key、模型权限、账户余额；网络或证书错误则检查终端网络。 |
+
+仍无法解决时，向[技术支持](/faqs/support)提供 macOS、WorkBuddy 版本、模型 ID 和报错信息，不要发送 Key。
+
+<span id="配置步骤" />
+
+## 手动配置
+
+如果你希望在图形界面中手动添加，或想了解底层配置项，可参考以下步骤（已完成一键配置的用户可跳过；截图仅示意入口位置，模型名称以正文为准）。
+
+### 1. 下载 WorkBuddy
+
+打开 WorkBuddy 下载页，根据电脑系统选择对应安装包。Windows 用户选择 **Windows x64**；macOS 用户根据芯片类型选择 Apple 芯片或 Intel 版本。
+
+![WorkBuddy 下载页面](/images/workbuddy1.jpg)
+
+### 2. 安装并同意协议
+
+运行安装包，勾选 **我同意此协议**，点击 **下一步** 完成安装。
+
+![WorkBuddy 安装协议](/images/workbuddy2.jpg)
+
+### 3. 进入模型配置
+
+打开 WorkBuddy，进入 **设置 → 模型**，在 **自定义模型** 区域点击 **添加模型**。
+
+![WorkBuddy 添加模型入口](/images/workbuddy3.jpg)
+
+### 4. 选择自定义提供商
+
+在 **添加模型** 弹窗中，展开 **提供商** 下拉框，选择 **自定义 / Custom**。
+
+![WorkBuddy 选择自定义提供商](/images/workbuddy4.jpg)
+
+### 5. 填写 NoneLinear API 信息
+
+选择自定义提供商后，填写以下信息：
+
+| 字段 | 填写内容 |
+| :--- | :--- |
+| 接口地址 | `https://api.nonelinear.com.cn/v1` |
+| API KEY | 你的 NoneLinear API Key |
+| 模型名称 | 例如 `deepseek-v4.1-flash` |
+
+在 **高级配置** 中，可按模型能力勾选：
+
+| 选项 | 建议 |
+| :--- | :--- |
+| 工具调用 | 支持工具调用的模型建议勾选 |
+| 图片输入 | 仅在使用多模态视觉模型时勾选 |
+| 推理模式 | 推理模型或需要展示思考过程时勾选 |
+| 自定义协议 | 保持不勾选（默认使用 OpenAI 兼容协议） |
+
+填写完成后点击 **保存**。
+
+
+<Warning>
+请勿在截图、工单、公开仓库或聊天群中暴露真实 API Key。如果怀疑 Key 泄露，请立即前往 NoneLinear 控制台删除并重新生成。
+</Warning>
+
+### 6. 在对话中选择 NoneLinear 模型
+
+回到 WorkBuddy 主界面，展开底部模型选择器，在 **自定义模型** 分组下选择刚添加的模型（例如 `deepseek-v4.1-flash`）。
+
+发送一条测试消息，若模型能正常回复，说明接入成功。
+
+![WorkBuddy 选择 NoneLinear 自定义模型](/images/workbuddy6.jpg)
+
+### 常见问题
+
+#### 接口地址应该填 Base URL 还是完整路径？
+
+在 **接口地址** 字段中直接填写 NoneLinear 的 Base URL 即可：
+
+```text
+https://api.nonelinear.com.cn/v1
+```
+
+WorkBuddy 会自动拼接具体的接口路径，请勿在末尾额外加上 `/chat/completions`。
+
+#### 模型名称应该怎么填？
+
+模型名称必须与 [NoneLinear 模型列表](https://nonelinear.com.cn/static/models.html) 中的模型 ID 完全一致（注意区分大小写、连字符和版本号），例如 `deepseek-v4.1-flash`。
+
+#### 配置后没有输出怎么办？
+
+请依次排查以下三项：
+
+- API KEY 是否完整复制，首尾有没有多余空格。
+- 接口地址是否为 `https://api.nonelinear.com.cn/v1`（末尾不要带 `/chat/completions`）。
+- 对话框底部当前选中的模型是否已切换到 **自定义模型** 分组下刚添加的模型。
