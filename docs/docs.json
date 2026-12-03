@@ -150,6 +150,7 @@
                 "pages": [
                   "models/overview",
                   "userguide/features/llm",
+                  "models/reasoning-effort",
                   "userguide/features/multimodal",
                   "userguide/features/image",
                   "userguide/features/video"

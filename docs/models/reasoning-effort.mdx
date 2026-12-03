@@ -1,0 +1,137 @@
+---
+title: "模型推理档位与兼容说明"
+description: "按模型设置思考强度，了解各档位的兼容规则与模型支持范围。"
+---
+
+## 档位与兼容规则
+
+在 `/v1/responses` 接口（`reasoning.effort`）及 Codex（`model_reasoning_effort`）中，平台使用 6 个标准档位：
+
+- `none`：关闭思考，优先降低首字延迟。
+- `low`、`medium`、`high`、`xhigh`、`max`：思考强度依次增加。强度越高，思考越充分，耗时和消耗的 token 也越多。
+- **`low`、`medium`、`high` 为全平台通用档位**，在所有可用模型上均可正常调用。跨模型切换时建议优先使用这三档。
+
+当传入模型原生不支持的档位时，平台按以下规则处理：
+
+1. **自动就近映射（绝大多数模型）**：
+   - 高档位超出模型上限时，**向下取最近可用档位**（如模型最高支持 `high`，传入 `xhigh` 或 `max` 时按 `high` 执行，不会产生高于 `high` 的思考开销）。
+   - 模型不支持 `none` 时，**向上取最低可用档位**（按 `low` 执行）。
+2. **返回 HTTP 400（部分 OpenAI 模型）**：
+   - 部分 OpenAI 模型保留上游原生参数校验，传入其不支持的 `none` 或 `max` 时直接返回 `400`。详见[返回 400 的 OpenAI 模型](#返回-400-的-openai-模型)。
+
+---
+
+## 6 档全通的模型系列
+
+以下系列的在线模型在 `none`、`low`、`medium`、`high`、`xhigh`、`max` 六个档位下均可正常调用：
+
+| 系列 | 模型范围 | 原生支持档位 | 自动映射档位 |
+| --- | --- | --- | --- |
+| Anthropic Claude | `claude-fable-5.2` / `5.1` / `5`<br />`claude-opus-5.5` / `5` / `4.8` / `4.7` / `4.6`（含 `-thinking`）<br />`claude-sonnet-5.5` / `5` / `4.6`（含 `-thinking`）<br />`claude-haiku-5.5` / `4.5`（含 `-thinking`） | 6 档全部原生支持 | — |
+| DeepSeek | `deepseek-v4.1-flash`<br />`deepseek-v4-pro` / `flash` / `flash-vision-exp`<br />`DeepSeek-V3.2` / `V3.1`（含 `-Think`、`-Terminus`，不含 `V3.1-Terminus-Think`）<br />`DeepSeek-R1-0528`、`deepseek-chat-v3-0324` | 6 档全部原生支持 | — |
+| Google Gemini / Gemma | `gemini-4-carbon`、`gemini-4-argon`<br />`gemini-3.8-flash` / `3.7-flash` / `3.6-flash` / `3.5-flash`<br />`gemini-3.1-flash-lite-preview`、`gemini-3-flash-preview` | `none`、`low`、`medium`、`high` | `xhigh`、`max` → `high` |
+| | `gemini-3.1-pro-preview` | `low`、`medium`、`high` | `none` → `low`<br />`xhigh`、`max` → `high` |
+| | `gemini-2.5-flash`、`gemini-2.5-flash-lite` | `none` ~ `xhigh` | `max` → `xhigh` |
+| | `gemini-2.5-pro` | `low` ~ `xhigh` | `none` → `low`、`max` → `xhigh` |
+| | `gemma-4` / `gemma-3` 系列 | 6 档全部原生支持 | — |
+| 阿里 Qwen | `qwen4-max`、`qwen3.8-max` / `flash`<br />`Qwen3` / `Qwen3-VL` / `Qwen3-Coder` 系列 | 6 档全部原生支持 | — |
+| | `qwen3.7` / `qwen3.6` / `qwen3.5` 全系列 | `none` ~ `xhigh` | `max` → `xhigh` |
+| 智谱 GLM | `glm-5.3`、`glm-5.3-flash` | `low`、`high`、`max` | `none`、`medium`、`xhigh` 自动映射（`glm-5.3-flash` 始终开启思考） |
+| | `GLM-5`、`GLM-5.1` | `none` ~ `xhigh` | `max` → `xhigh` |
+| | `glm-5.2`、`GLM-5V-Turbo`、`GLM-5-Turbo`、`GLM-4.x` 全系列 | 6 档全部原生支持 | — |
+| xAI Grok | `grok-4.7`、`grok-4.6`、`grok-4.5`<br />`grok-4-1-fast` / `grok-4-fast`（含 `reasoning` / `non-reasoning`） | `none` ~ `xhigh` | `max` → `xhigh` |
+| 月之暗面 Kimi | `kimi-k3.1-pro` | `low` ~ `max` | `none` → `low` |
+| | `kimi-k2.7-code`、`kimi-k2.6` | `none` ~ `xhigh` | `max` → `xhigh` |
+| | `kimi-k3`、`Kimi-K2-Thinking`、`kimi-k2-0905` | 6 档全部原生支持 | — |
+| MiniMax | `MiniMax-M3.1-Flash` | `low` ~ `max` | `none` → `low` |
+| | `MiniMax-M3`、`MiniMax-M2.7` / `M2.5` / `M2.1` / `M2` / `M1` | 6 档全部原生支持 | — |
+| 小米 MiMo | `mimo-v2.6-pro` / `flash`、`mimo-v2.5-pro` / `v2.5` | `none`、`low`、`medium`、`high` | `xhigh`、`max` → `high` |
+| 腾讯混元 | `hy4`、`hy3` | 6 档全部原生支持 | — |
+| | `hy4-preview` | `none` ~ `xhigh` | `max` → `xhigh` |
+| 豆包 / 阶跃 / 其他 | `doubao-seed-2-1` 系列（含日期后缀）、`doubao-seed-evolving`、`Doubao-Seed-2.0-pro`<br />`step-5-preview` / `3.7-flash` / `3.5-flash`、`ernie-5.1`<br />`Mistral` / `Llama-4` / `phi-4` / `Baichuan4`、`360zhinao2-o1` | 6 档全部原生支持 | — |
+| | `360gpt2-pro` | `low`、`medium`、`high` | `none` → `low`<br />`xhigh`、`max` → `high` |
+| OpenAI GPT（全通型号） | `gpt-6.1-terra`、`gpt-6-luna`、`gpt-6-sol`<br />`gpt-5.6-luna` / `sol` / `terra`（含 `-pro`）<br />`gpt-5.3-codex`、`gpt-5.2`、`gpt-5.1`（含 `-low` / `-medium` / `-high`）<br />`gpt-oss-120b` / `20b`、`gpt-4.1-nano`、`gpt-4o` / `4o-mini` | 6 档全部原生支持 | — |
+| | `o3` | `low`、`medium`、`high` | `none` → `low`<br />`xhigh`、`max` → `high` |
+
+---
+
+## 返回 400 的 OpenAI 模型
+
+以下 22 个 OpenAI 模型未启用平台档位映射，传入不支持的档位会直接返回 HTTP `400`：
+
+| 限制类型 | 涉及模型 | 支持的档位 | 报错档位与原因 |
+| --- | --- | --- | --- |
+| **不支持 `none`**<br />（共 14 个） | `gpt-6.1-sol`、`gpt-6-astra`<br />`gpt-5.4-pro`、`gpt-5.2-pro`、`gpt-5-pro`<br />`gpt-5.1-codex-max`、`gpt-5.1-codex`、`gpt-5.1-codex-mini`<br />`gpt-5-2025-08-07`、`gpt-5-high`<br />`gpt-5-mini-2025-08-07`、`gpt-5-mini-high`<br />`gpt-5-nano-2025-08-07`、`gpt-5-nano-high` | `low`、`medium`、`high`、`xhigh`、`max` | 传 `none` 返回 `400`（强制开启推理，最低请传 `low`） |
+| **不支持 `max`**<br />（共 8 个） | `gpt-5.5`、`gpt-5.5-pro`、`gpt-5.5-low`、`gpt-5.5-high`、`gpt-5.5-xhigh`<br />`gpt-5.4`、`gpt-5.4-mini`、`gpt-5.4-nano` | `none`、`low`、`medium`、`high`、`xhigh` | 传 `max` 返回 `400`（最高仅支持 `xhigh`） |
+
+---
+
+## 调用示例
+
+### Python SDK（`/v1/responses`）
+
+```python
+import os
+from openai import OpenAI
+
+client = OpenAI(
+    api_key=os.environ["NONELINEAR_API_KEY"],
+    base_url="https://api.nonelinear.com.cn/v1",
+)
+
+response = client.responses.create(
+    model="gpt-6-luna",
+    input="证明根号 2 是无理数",
+    reasoning={"effort": "high"},
+)
+print(response.output_text)
+```
+
+### cURL（`/v1/responses`）
+
+```bash
+curl https://api.nonelinear.com.cn/v1/responses \
+  -H "Authorization: Bearer $NONELINEAR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "gpt-6-luna",
+    "input": "证明根号 2 是无理数",
+    "reasoning": {
+      "effort": "high"
+    }
+  }'
+```
+
+### Codex CLI
+
+在 `~/.codex/config.toml` 或命令行参数中设置 `model_reasoning_effort`：
+
+```bash
+codex exec --skip-git-repo-check \
+  -c 'model="gpt-6-luna"' \
+  -c 'model_reasoning_effort="high"' \
+  "证明根号 2 是无理数"
+```
+
+---
+
+## 常见问题与注意事项
+
+### `minimal` 和 `ultra` 档位如何处理？
+
+- **`minimal`**：相当一部分模型不支持该档位（实测约四成返回 400，且在 Codex 中会与 `web_search` 工具冲突），需要低思考开销时请使用 `low` 或 `none`。
+- **`ultra`**：**并非上游 API 的标准推理档位值**（直接通过 API 传入 `reasoning.effort = "ultra"` 在大多数模型上会返回 400），而是 Codex 客户端的**复合模式**（客户端本地描述为 `Maximum reasoning with automatic task delegation`）：
+  - 在 Codex 中为支持该模式的模型（如 `gpt-6-astra`、`gpt-6.1-sol`、`gpt-6.1-terra`）选择 `ultra` 时，Codex 会在客户端启用**自动子智能体委派（Multi-Agent Task Delegation）**，而实际发往 API 的 `reasoning.effort` 为 `multi_agent_reasoning_effort`（即 **`xhigh`**）。
+  - 对未声明 `ultra` 模式的模型，Codex 会按模型目录回退发送 `max` 或默认档位（`medium`）。
+  - 因此，`ultra` 仅作为 Codex 客户端模式使用；直接调用 API 时请使用 `xhigh` 或 `max`。
+
+### 为什么设置了高档位后返回 200，但没有正文输出？
+
+在 `/v1/responses` 中，`max_output_tokens` 同时包含思考 token 和输出正文 token。使用 `high`、`xhigh` 或 `max` 时，如果 `max_output_tokens` 过小（例如 `≤ 512`），配额可能被思考过程耗尽，导致响应状态为 `incomplete` 且正文为空。
+
+- 建议将 `max_output_tokens` 设为 `2048` 以上，或不显式传入该参数。
+- `DeepSeek-V3.1-Terminus-Think` 在 `/v1/responses` 下仅返回思考内容而不输出正文，需要正文输出时请改用 `DeepSeek-V3.1-Terminus`、`DeepSeek-V3.2-Think` 或 `deepseek-v4-pro`。
+
+### 为什么 `gpt-5.2-*` / `gpt-5.4-*` 档位后缀模型流式请求返回 500？
+
+`gpt-5.2-low/medium/high` 及 `gpt-5.4`（含 `mini`、`nano`）的 `-low/-medium/-high/-xhigh` 共 15 个带档位后缀的模型，当前在流式请求（`stream: true`）下会返回 `500`。在流式或 Codex 场景中，请直接调用主模型 ID（`gpt-5.2`、`gpt-5.4`、`gpt-5.4-mini`、`gpt-5.4-nano`），并通过 `reasoning.effort` 传入对应档位。

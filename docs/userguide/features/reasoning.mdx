@@ -12,7 +12,7 @@ description: "深入探索模型的逻辑链条与思维过程"
 - **知识融合**：多维度的知识关联，确保推理过程的严密性。
 
 ## 2. 模型选择
-在 NoneLinear，推理模型可以直接调用：不做任何设置时，模型按下表中的默认思考强度工作。您只需在 **[模型广场](https://nonelinear.com.cn/static/models.html)** 中选择对应的模型即可。
+在 NoneLinear，推理模型可以直接调用：未指定思考强度时，可参考下方的默认档位表。您只需在 **[模型广场](https://nonelinear.com.cn/static/models.html)** 中选择对应的模型即可。
 
 <Tip>
 我们的模型命名已经清晰标注了“思考型”与“非思考型”的区别，您可以根据需求直接调用。
@@ -20,38 +20,30 @@ description: "深入探索模型的逻辑链条与思维过程"
 
 ## 3. 思考强度（reasoning effort）
 
-部分模型支持设置思考强度：强度越高，模型思考越充分，通常回答质量更好，但耗时更长、消耗的 token 更多。在客户端中设置推理强度，或为不同任务选择模型时，可参考下表。
+在 Responses API 中使用 `reasoning.effort`，在 Codex 中使用 `model_reasoning_effort`。要选择档位或排查报错，请查看[模型推理档位与兼容说明](/models/reasoning-effort)。
 
-**档位说明**
+**未指定档位时的默认值**
 
-- `minimal`、`low`、`medium`、`high`、`xhigh`、`max`：思考强度依次增加。
-- `none`、`no_think`：不进行思考。
-- **默认**：不设置思考强度时模型使用的档位；“—”表示暂无默认档位信息。
+下表列出模型目录中已标注默认档位的型号。
 
-不同模型支持的档位不同，请只使用表中列出的值。传入模型不支持的档位时，该设置会被忽略，模型按默认档位处理。
-
-| 系列 | 模型 ID | 支持的思考强度 | 默认 |
-|---|---|---|---|
-| OpenAI GPT | `gpt-5.6-luna-pro`<br/>`gpt-5.6-luna`<br/>`gpt-5.6-terra-pro`<br/>`gpt-5.6-terra`<br/>`gpt-5.6-sol-pro`<br/>`gpt-5.6-sol`<br/>`gpt-6-luna`<br/>`gpt-6-sol` | `none`、`low`、`medium`、`high`、`xhigh`、`max` | `medium` |
-|  | `gpt-6-astra` | `low`、`medium`、`high`、`xhigh`、`max` | — |
-|  | `gpt-6.1-sol` | `low`、`medium`、`high`、`xhigh`、`max` | `medium` |
-| Anthropic Claude | `claude-opus-4.7`<br/>`claude-opus-4.8`<br/>`claude-fable-5`<br/>`claude-sonnet-5`<br/>`claude-opus-5`<br/>`claude-sonnet-5.5` | `low`、`medium`、`high`、`xhigh`、`max` | `high` |
-|  | `claude-opus-5.5`<br/>`claude-haiku-5.5` | `low`、`medium`、`high`、`xhigh`、`max` | `medium` |
-| Google Gemini | `gemini-3.6-flash` | `minimal`、`low`、`medium`、`high` | `medium` |
-|  | `gemini-3.7-flash`<br/>`gemini-3.8-flash`<br/>`gemini-4-argon` | `low`、`medium`、`high` | `medium` |
-| DeepSeek | `deepseek-v4-flash`<br/>`deepseek-v4-pro`<br/>`deepseek-v4-flash-vision-exp`<br/>`deepseek-v4.1-flash` | `none`、`low`、`high`、`max` | `high` |
-| 豆包 Seed | `doubao-seed-2-1-pro-260628`<br/>`doubao-seed-2-1-turbo-260628`<br/>`doubao-seed-evolving`<br/>`doubao-seed-2-1-pro-260915`<br/>`doubao-seed-2-1-lite-260915` | `none`、`minimal`、`low`、`medium`、`high`、`xhigh`、`max` | `high` |
-| 阿里 Qwen | `qwen3.8-max`<br/>`qwen3.8-flash` | `low`、`medium`、`xhigh` | `xhigh` |
-| 智谱 GLM | `glm-5.3`<br/>`glm-5.3-flash` | `low`、`high`、`max` | `max` |
-| 月之暗面 Kimi | `kimi-k3` | `low`、`high`、`max` | `max` |
-| MiniMax | `MiniMax-M3.1-Flash` | `low`、`medium`、`high`、`xhigh`、`max` | `max` |
-| xAI Grok | `grok-4.5` | `low`、`medium`、`high` | `high` |
-|  | `grok-4.6`<br/>`grok-4.7` | `low`、`medium`、`high`、`xhigh` | `high` |
-| 阶跃星辰 Step | `step-3.7-flash`<br/>`step-5-preview` | `low`、`medium`、`high` | `medium` |
-| 腾讯混元 | `hy4-preview` | `no_think`、`high` | `high` |
-| 小米 MiMo | `mimo-v2.5`<br/>`mimo-v2.5-pro`<br/>`mimo-v2.6-pro`<br/>`mimo-v2.6-flash` | 仅支持开启 / 关闭思考，不支持设置强度 | — |
-
-表中只列出当前主流模型，不含较早的模型版本。未列出的模型请以 [模型广场](https://nonelinear.com.cn/static/models.html) 为准。
+| 系列 | 模型 ID | 默认档位 |
+| --- | --- | --- |
+| OpenAI GPT | `gpt-5.6-luna-pro`<br/>`gpt-5.6-luna`<br/>`gpt-5.6-terra-pro`<br/>`gpt-5.6-terra`<br/>`gpt-5.6-sol-pro`<br/>`gpt-5.6-sol`<br/>`gpt-6-luna`<br/>`gpt-6-sol` | `medium` |
+|  | `gpt-6.1-sol` | `medium` |
+| Anthropic Claude | `claude-opus-4.7`<br/>`claude-opus-4.8`<br/>`claude-fable-5`<br/>`claude-sonnet-5`<br/>`claude-opus-5`<br/>`claude-sonnet-5.5` | `high` |
+|  | `claude-opus-5.5`<br/>`claude-haiku-5.5` | `medium` |
+| Google Gemini | `gemini-3.6-flash` | `medium` |
+|  | `gemini-3.7-flash`<br/>`gemini-3.8-flash`<br/>`gemini-4-argon` | `medium` |
+| DeepSeek | `deepseek-v4-flash`<br/>`deepseek-v4-pro`<br/>`deepseek-v4-flash-vision-exp`<br/>`deepseek-v4.1-flash` | `high` |
+| 豆包 Seed | `doubao-seed-2-1-pro-260628`<br/>`doubao-seed-2-1-turbo-260628`<br/>`doubao-seed-evolving`<br/>`doubao-seed-2-1-pro-260915`<br/>`doubao-seed-2-1-lite-260915` | `high` |
+| 阿里 Qwen | `qwen3.8-max`<br/>`qwen3.8-flash` | `xhigh` |
+| 智谱 GLM | `glm-5.3`<br/>`glm-5.3-flash` | `max` |
+| 月之暗面 Kimi | `kimi-k3` | `max` |
+| MiniMax | `MiniMax-M3.1-Flash` | `max` |
+| xAI Grok | `grok-4.5` | `high` |
+|  | `grok-4.6`<br/>`grok-4.7` | `high` |
+| 阶跃星辰 Step | `step-3.7-flash`<br/>`step-5-preview` | `medium` |
+| 腾讯混元 | `hy4-preview` | `high` |
 
 ## 4. 使用示例 (Python SDK)
 推理模型支持返回内部的思维链内容。您可以通过 `reasoning_content` 字段获取模型的“思考过程”。
