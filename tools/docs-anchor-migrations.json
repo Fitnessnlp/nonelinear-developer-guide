@@ -288,5 +288,35 @@
     "from": "/scenes/productivity-tools/workbuddy#提示-python-版本不满足要求怎么办？",
     "to": "/scenes/productivity-tools/workbuddy#macos-配置遇到问题",
     "title": "macOS 配置遇到问题"
+  },
+  {
+    "from": "/scenes/dev-tools/new-api#添加非线智能渠道",
+    "to": "/scenes/dev-tools/new-api#2-创建高级自定义渠道",
+    "title": "2. 创建高级自定义渠道"
+  },
+  {
+    "from": "/scenes/dev-tools/new-api#配置四条路由",
+    "to": "/scenes/dev-tools/new-api#4-配置高级自定义路由（核心步骤）",
+    "title": "4. 配置高级自定义路由（核心步骤）"
+  },
+  {
+    "from": "/scenes/dev-tools/new-api#签发客户端令牌",
+    "to": "/scenes/dev-tools/new-api#5-创建api密钥",
+    "title": "5. 创建API密钥"
+  },
+  {
+    "from": "/scenes/dev-tools/new-api#验证客户端能否通过网关调用",
+    "to": "/scenes/dev-tools/new-api#6-连通性验收",
+    "title": "6. 连通性验收"
+  },
+  {
+    "from": "/scenes/dev-tools/new-api#根据报错定位配置",
+    "to": "/scenes/dev-tools/new-api#7-常见问题与报错排查",
+    "title": "7. 常见问题与报错排查"
+  },
+  {
+    "from": "/scenes/dev-tools/new-api#可选：多渠道负载均衡与故障切换",
+    "to": "/scenes/dev-tools/new-api#8-多渠道负载均衡与容灾自动切换",
+    "title": "8. 多渠道负载均衡与容灾自动切换"
   }
 ]
