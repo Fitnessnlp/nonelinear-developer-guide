@@ -100,7 +100,8 @@
                 "group": "工作流",
                 "pages": [
                   "scenes/dev-tools/dify",
-                  "scenes/dev-tools/langbot"
+                  "scenes/dev-tools/langbot",
+                  "scenes/dev-tools/new-api"
                 ]
               },
               {

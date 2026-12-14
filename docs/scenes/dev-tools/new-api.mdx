@@ -1,0 +1,133 @@
+---
+title: "New API 接入指南"
+sidebarTitle: "New API"
+description: "在自建 New API 网关中接入 NoneLinear，验证对话、Responses、Messages 路由，并配置多渠道故障切换。"
+---
+
+在已有的 New API 网关中添加一个「高级自定义」渠道，团队成员就可以用网关签发的令牌调用 NoneLinear 模型。本文的菜单和截图对应 **New API v1.0.0-rc.52**。
+
+你需要一个可管理渠道的 New API 账号，以及一把[非线智能 API Key](https://nonelinear.com.cn/static/apikey.html)。下文用 `http://localhost:3000` 指代本机网关，远程部署时换成自己的 HTTPS 域名。
+
+## 添加非线智能渠道
+
+打开 New API 管理后台的 **渠道 → 添加渠道**，选择 **高级自定义（Advanced Custom）**。
+
+| 字段 | 填写内容 |
+| --- | --- |
+| 名称 | 填写便于在日志中识别的名称，例如 `非线智能`。 |
+| API 地址 | `https://api.nonelinear.com.cn`。这里填根地址，后面的路由单独配置。 |
+| 密钥 | 填写非线智能签发的上游 API Key。 |
+| 分组 | 例如 `default`。稍后为客户端签发令牌时选择同一分组。 |
+| 模型 | 填好密钥后点 **从上游获取**，选择准备开放的模型。模型 ID 区分大小写，按列表原样填写。 |
+
+在渠道上方开启 **透传请求体** 和 **透传请求头**，关闭 **Responses WebSocket**。如需在渠道异常时将它停用，可开启 **异常自动禁用**。如果只想让个别路由透传，关闭渠道级透传，再在下表的三条业务路由上分别开启。渠道级开关开启时优先于路由级设置。
+
+![高级自定义渠道中的透传开关、API 地址和模型选择](/images/new-api-channel.png)
+
+## 配置四条路由
+
+在渠道编辑页点 **配置路由 → 路由转发 → 添加路由**。四条都选 **原生转发**。其中 Messages 的上游路径多一段 `/anthropic`。
+
+| 用途 | 客户端请求 New API 的路径 | 转发到 NoneLinear 的路径 | 透传 |
+| --- | --- | --- | --- |
+| 获取模型列表 | `/v1/models` | `/v1/models` | 此项无需勾选 |
+| OpenAI 兼容对话 | `/v1/chat/completions` | `/v1/chat/completions` | 开启 |
+| Responses（Codex CLI / App） | `/v1/responses` | `/v1/responses` | 开启 |
+| Messages（Claude Code 等客户端） | `/v1/messages` | `/anthropic/v1/messages` | 开启 |
+
+![添加路由，以及在 Messages 路由中填写上游路径的位置](/images/new-api-routes.png)
+
+先点路由弹窗右下角的 **保存更改**，再点渠道表单的 **提交** 或 **更新渠道**。截图展开了三条业务路由，模型列表入口也要按表配置。对话、Responses、Messages 使用原生协议即可；选择协议转换器会禁用路由透传，可能改写工具调用、推理或缓存参数。
+
+上游还提供[文本向量接口](/api/embeddings)（`/v1/embeddings`）和[图像生成接口](/api/images)（`/v1/images/generations`）。本配置使用 HTTP Responses；不配置 Responses WebSocket 或 `/v1/audio/*`。
+
+## 签发客户端令牌
+
+在 **API 密钥 → 创建 API 密钥** 中选择和渠道相同的分组，按需设置额度和模型限制，保存并复制令牌。
+
+| 填写位置 | 地址与凭证 |
+| --- | --- |
+| New API 后台的渠道 | 地址填 `https://api.nonelinear.com.cn`，密钥填非线智能 API Key |
+| OpenAI 兼容客户端或 Codex 的 Base URL | 填自己的网关地址加 `/v1`，例如 `http://localhost:3000/v1`，使用 **New API 令牌** |
+| Anthropic 兼容客户端的 Base URL | 填自己的网关根地址，例如 `http://localhost:3000`，使用 **New API 令牌**。客户端请求的 `/v1/messages` 由网关转发到上游 |
+
+## 验证客户端能否通过网关调用
+
+在 Bash 中设置网关地址，并输入上一步创建的 **New API 令牌**。下面的三个对话请求会产生模型调用费用。
+
+```bash
+export NEWAPI_BASE="http://localhost:3000"
+read -rsp "New API 令牌: " NEWAPI_TOKEN
+echo
+export NEWAPI_TOKEN
+```
+
+**1. 核对模型列表。** 响应中的 `data[].id` 应包含渠道和令牌允许使用的模型。
+
+```bash
+curl -sS "$NEWAPI_BASE/v1/models" \
+  -H "Authorization: Bearer $NEWAPI_TOKEN"
+```
+
+**2. 验证 Chat Completions。** 以下模型来自原配置示例。请按你的渠道列表替换两个模型 ID，并确认所选模型支持对应协议。响应中应能读到 `choices[0].message.content`。
+
+```bash
+export OPENAI_MODEL="deepseek-v4.1-flash"
+export CLAUDE_MODEL="glm-5.4"
+
+curl -sS "$NEWAPI_BASE/v1/chat/completions" \
+  -H "Authorization: Bearer $NEWAPI_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d "{\"model\":\"$OPENAI_MODEL\",\"messages\":[{\"role\":\"user\",\"content\":\"只回复 OK\"}]}"
+```
+
+**3. 验证 Responses。** 在 `output` 中找到消息，并确认其中有文本回复。
+
+```bash
+curl -sS "$NEWAPI_BASE/v1/responses" \
+  -H "Authorization: Bearer $NEWAPI_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d "{\"model\":\"$OPENAI_MODEL\",\"input\":\"只回复 OK\",\"stream\":false}"
+```
+
+**4. 验证 Messages。** 请求发到网关的 `/v1/messages`。在 `content` 中找到 `type: "text"` 的回复。
+
+```bash
+curl -sS "$NEWAPI_BASE/v1/messages" \
+  -H "Authorization: Bearer $NEWAPI_TOKEN" \
+  -H "anthropic-version: 2023-06-01" \
+  -H "Content-Type: application/json" \
+  -d "{\"model\":\"$CLAUDE_MODEL\",\"max_tokens\":512,\"messages\":[{\"role\":\"user\",\"content\":\"只回复 OK\"}]}"
+```
+
+## 根据报错定位配置
+
+| 现象 | 检查位置 |
+| --- | --- |
+| `401 Unauthorized` | 客户端使用 New API 签发的令牌，渠道密钥栏使用非线智能 API Key。到使用日志确认是哪一段鉴权失败。 |
+| `503 No available channel for model … under group …` | 核对入口路由、渠道启用状态、渠道模型列表、令牌分组和模型限制。即使路由已保存，渠道未添加该模型也无法调度。 |
+| `404 bad_response_status_code` | 核对渠道 API 地址末尾是否多填了 `/v1`。Messages 的上游路径应为 `/anthropic/v1/messages`。 |
+| `400 / invalid_value`，例如提示 `reasoning.summary` | 核对路由已选「原生转发」并开启透传。如果仍然报错，按上游报错修改或移除客户端发送的不兼容参数。 |
+| 游乐场报 503，但客户端结果不同 | 部分版本的游乐场请求 `/pg/chat/completions`。用上面的 cURL 单独验证标准 `/v1/*` 路由。 |
+
+## 可选：多渠道负载均衡与故障切换
+
+只有一条渠道时，到这里已经配置完成。如需在多个上游间分流或在故障时切换，用 New API 的 **Root 管理账号** 完成以下设置。
+
+**1. 配置优先级和权重。** 让各渠道开放相同的客户端模型名，使用同一分组，并配齐所需路由。若上游模型名不同，用 **路由与映射 → 模型映射** 对齐。优先级数值越大越先使用；同一优先级内按权重分流。
+
+| 目标 | 渠道设置示例 |
+| --- | --- |
+| 同级分流 | A、B 优先级均为 10，权重分别为 70 和 30，按约 7:3 分配请求。 |
+| 主备切换 | 主渠道优先级 50，备渠道 40。满足重试条件时可尝试切换。 |
+| 双主加备用 | A、B 优先级均为 50、权重相同，C 优先级为 10，作为备用。 |
+
+![不同渠道使用同一个客户端模型名，并设置优先级和权重](/images/new-api-distribution.png)
+
+**2. 开启失败重试。** 打开 **管理员 → 系统设置 → 请求策略 → 会话与重试**。在「重试预算」中把 **最多重试次数** 从默认的 0 调整为需要的次数，例如 2。检查 **自动重试状态码**；本文对应版本不会对 2xx、504、524 自动重试。
+
+**3. 允许 CLI 会话切换。** 在「会话规则」中分别编辑 `codex cli trace` 和 `claude cli trace`，把「会话保持」改为 **优先原渠道，失败允许切换**，逐条保存。在「会话默认设置」中开启 **切换成功后更新会话绑定**，最后点页面顶部的 **保存更改**。默认的「必须使用原渠道」会阻止已绑定会话切换。
+
+**4. 从使用日志验证。** 用单独的测试分组、测试令牌及主备渠道做一次演练。在该分组的测试主渠道模拟一个命中重试规则的错误，再运行对应的 cURL。打开 **使用日志 → 详情 → 请求策略决策**，应能看到先选择主渠道、上游失败、命中重试规则、选择备渠道，最后请求完成。恢复测试主渠道配置。验证已有会话规则时可使用新会话；「清空全部缓存」会影响已有绑定。
+
+![使用日志中从上游失败到选择另一渠道、完成请求的记录](/images/new-api-retry-log.png)
