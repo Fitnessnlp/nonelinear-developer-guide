@@ -101,7 +101,8 @@
                 "pages": [
                   "scenes/dev-tools/dify",
                   "scenes/dev-tools/langbot",
-                  "scenes/dev-tools/new-api"
+                  "scenes/dev-tools/new-api",
+                  "scenes/dev-tools/litellm"
                 ]
               },
               {

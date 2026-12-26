@@ -1,0 +1,323 @@
+---
+title: "LiteLLM 接入指南"
+sidebarTitle: "LiteLLM"
+---
+
+本指南介绍如何在自建的 **LiteLLM** 网关中接入非线智能上游，通过配置文件实现**协议自动分流**与**多渠道容灾切换**，并统一提供给 OpenAI 兼容客户端、Codex CLI 与 Claude Code 使用。
+
+**适用版本与前提**
+- 本文基于 `docker.litellm.ai/berriai/litellm:latest` + PostgreSQL 16（Docker Compose 快速部署栈）验证。
+- 已部署或准备部署可访问的 LiteLLM 实例（下文以 `http://localhost:4000` 为例，生产环境请替换为实际域名并启用 HTTPS）。
+- 已获取非线智能 API Key。
+
+---
+
+## 1. 非线智能协议与端点支持情况
+
+非线智能 `https://api.nonelinear.com.cn` 的主要协议端点如下：
+
+| 协议 / 用途 | 上游路径 | 支持状态 | 在 LiteLLM 中的配置映射 |
+| :--- | :--- | :--- | :--- |
+| **OpenAI Chat Completions** | `/v1/chat/completions` | 支持 | `model: openai/<模型名>`，`api_base: https://api.nonelinear.com.cn/v1` |
+| **OpenAI Responses** | `/v1/responses` | 支持 | 同上（与 Chat Completions 共用一条 `openai/` 配置） |
+| **Anthropic Messages** | `/anthropic/v1/messages` | 支持 | `model: anthropic/<模型名>`，`api_base: https://api.nonelinear.com.cn/anthropic` |
+| **模型列表** | `/v1/models` | 支持 | — |
+| **Embeddings** | `/v1/embeddings` | 支持 | 按 OpenAI 协议配置 `api_base: https://api.nonelinear.com.cn/v1` |
+| **Images Generations** | `/v1/images/generations` | 支持 | 按 OpenAI 协议配置 `api_base: https://api.nonelinear.com.cn/v1` |
+| **Responses WebSocket** | `/v1/responses`（WS） | 不支持 | 保持 HTTP 调用，勿开启 WebSocket |
+| **Audio** | `/v1/audio/*` | 不支持 | — |
+
+> **注意**：`anthropic/` 前缀下 LiteLLM 会自动在 `api_base` 后拼接 `/v1/messages`，因此 `api_base` 填 `https://api.nonelinear.com.cn/anthropic`（**不要多加 `/v1`**）；`openai/` 前缀下则填 `https://api.nonelinear.com.cn/v1`。
+
+---
+
+## 2. 配置 LiteLLM（协议自动分流）
+
+在项目目录中准备以下三个文件：`.env`、`config.yaml` 与 `docker-compose.quickstart.yml`。
+
+### 2.1 环境变量（`.env`）
+
+| 变量名 | 推荐值 | 说明 |
+| :--- | :--- | :--- |
+| `LITELLM_MASTER_KEY` | `sk-...` | 管理员主密钥（用于登录 UI 与管理接口） |
+| `LITELLM_SALT_KEY` | `sk-...` | 数据库密钥加密盐（生成后勿随意修改，否则已存 Key 无法解密） |
+| `NONELINEAR_API_KEY` | `sk-...` | 填写非线智能的 API Key |
+| `DEEPSEEK_API_KEY` | `sk-...` | 可选，仅在配置第 7 节的 DeepSeek 官方备份渠道时需要 |
+
+```bash
+LITELLM_MASTER_KEY=sk-请替换为随机高强度密钥
+LITELLM_SALT_KEY=sk-请替换为另一段随机高强度密钥
+NONELINEAR_API_KEY=sk-你的非线智能APIKey
+DEEPSEEK_API_KEY=sk-你的DeepSeek官方Key
+```
+
+### 2.2 编排文件（`docker-compose.quickstart.yml`）
+
+关键点是将 `config.yaml` 只读挂载进容器，并将 `STORE_MODEL_IN_DB` 设为 `"False"`，以 `config.yaml` 作为唯一模型配置源：
+
+```yaml
+services:
+  litellm:
+    image: docker.litellm.ai/berriai/litellm:latest
+    ports:
+      - "${LITELLM_BIND:-}${LITELLM_PORT:-4000}:4000"
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+    command: ["--config", "/app/config.yaml", "--port", "4000"]
+    environment:
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:?set it in .env}
+      LITELLM_SALT_KEY: ${LITELLM_SALT_KEY:?set it in .env}
+      DATABASE_URL: postgresql://litellm:${POSTGRES_PASSWORD:-litellm}@db:5432/litellm
+      STORE_MODEL_IN_DB: "False"
+      NONELINEAR_API_KEY: ${NONELINEAR_API_KEY:?set NONELINEAR_API_KEY in .env}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+    dns:
+      - 223.5.5.5
+      - 8.8.8.8
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: litellm
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-litellm}
+      POSTGRES_DB: litellm
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U litellm"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
+```
+
+### 2.3 核心配置文件（`config.yaml`）
+
+```yaml
+model_list:
+  # ----------------------------------------------------------------------------
+  # A. Anthropic 协议模型 -> https://api.nonelinear.com.cn/anthropic
+  # ----------------------------------------------------------------------------
+  - model_name: glm-5.4
+    litellm_params:
+      model: anthropic/glm-5.4
+      api_base: https://api.nonelinear.com.cn/anthropic
+      api_key: os.environ/NONELINEAR_API_KEY
+    model_info:
+      id: nonelinear-glm-5-4
+
+  # ----------------------------------------------------------------------------
+  # B. OpenAI 协议模型 -> https://api.nonelinear.com.cn/v1
+  #    （同时支持 /v1/chat/completions 与 /v1/responses 两种协议）
+  # ----------------------------------------------------------------------------
+  - model_name: deepseek-v4.1-flash-1214
+    litellm_params:
+      model: openai/deepseek-v4.1-flash-1214
+      api_base: https://api.nonelinear.com.cn/v1
+      api_key: os.environ/NONELINEAR_API_KEY
+      rpm: 120
+      tpm: 200000
+    model_info:
+      id: nonelinear-deepseek-v4-1-flash-1214
+
+  - model_name: qwen4-max
+    litellm_params:
+      model: openai/qwen4-max
+      api_base: https://api.nonelinear.com.cn/v1
+      api_key: os.environ/NONELINEAR_API_KEY
+    model_info:
+      id: nonelinear-qwen4-max
+
+  - model_name: kimi-k3.1-pro
+    litellm_params:
+      model: openai/kimi-k3.1-pro
+      api_base: https://api.nonelinear.com.cn/v1
+      api_key: os.environ/NONELINEAR_API_KEY
+    model_info:
+      id: nonelinear-kimi-k3-1-pro
+
+  - model_name: minimax-m4
+    litellm_params:
+      model: openai/minimax-m4
+      api_base: https://api.nonelinear.com.cn/v1
+      api_key: os.environ/NONELINEAR_API_KEY
+    model_info:
+      id: nonelinear-minimax-m4
+
+router_settings:
+  routing_strategy: simple-shuffle
+  num_retries: 3
+  retry_after: 1
+  timeout: 120
+  allowed_fails: 2
+  cooldown_time: 60
+  enable_pre_call_checks: true
+
+litellm_settings:
+  drop_params: true
+  request_timeout: 120
+  set_verbose: false
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  database_url: os.environ/DATABASE_URL
+```
+
+#### 关键配置注意事项
+- **按 `model_name` 做协议隔离**：LiteLLM 按 `model_name`（而非请求路径）调度上游渠道。同一个 `model_name` 下不要混配 `anthropic/`（`/anthropic`）与 `openai/`（`/v1`）两个上游，否则 `simple-shuffle` 会把请求随机混发到不同协议端点。
+- **务必开启 `drop_params: true`**：不同客户端（如 Codex CLI、Claude Code、各类 SDK）会携带扩展可选字段；开启 `drop_params` 可自动过滤上游当前渠道不识别的参数，避免触发 `400` 报错。
+- **Model ID 严格区分大小写**：`litellm_params.model` 中斜杠后的模型 ID 必须与非线智能实际可用的模型 ID 完全一致。
+
+---
+
+## 3. 启动服务与核对 UI
+
+首次启动或修改了 `docker-compose.quickstart.yml`：
+
+```bash
+docker compose -f docker-compose.quickstart.yml up -d --force-recreate
+```
+
+仅修改 `config.yaml` 后重启生效：
+
+```bash
+docker compose -f docker-compose.quickstart.yml restart litellm
+```
+
+打开 **`http://localhost:4000/ui`**，用户名为 `admin`，使用 `.env` 中的 `LITELLM_MASTER_KEY` 作为密码登录：
+- **Models + Endpoints → All Models**：核对所有模型、Provider（`anthropic` / `openai`）、`API Base` 与 `Model ID`（`STORE_MODEL_IN_DB: "False"` 时此列表显示 `config.yaml` 标记，为只读展示）。
+- **Router Settings**：核对路由策略、重试次数、熔断时间与 Fallback 规则。
+
+---
+
+## 4. 创建 API 密钥（Virtual Key）
+
+进入 LiteLLM UI 左侧 **Virtual Keys → + Create New Key**：
+- **Key Name / Alias**：按用途命名（如 `claude-code`、`codex`、`team-dev`）。
+- **Models**：勾选允许调用的模型（或选择 `All Proxy Models`）。
+- **Max Budget / RPM / TPM / Expires**：按团队或个人需要配置限额与有效期。
+- 点击 **Create Key** 后**立即复制保存生成的令牌（`sk-...`）**（仅展示一次）。客户端配置中请统一使用此 Virtual Key，而非 `LITELLM_MASTER_KEY` 或上游非线智能 API Key。
+
+---
+
+## 5. 连通性验收
+
+使用新建的 Virtual Key 依次验证 4 条核心端点，全部返回 `200` 且响应包含有效内容即表示配置完成：
+
+```bash
+export LITELLM_TOKEN="sk-..."                     # LiteLLM Virtual Key（非上游 Key）
+export LITELLM_BASE="http://localhost:4000"
+export OPENAI_MODEL="deepseek-v4.1-flash-1214"    # OpenAI Chat 模型（DeepSeek）
+export RESPONSES_MODEL="qwen4-max"                # OpenAI Responses 模型（通义千问）
+export ANTHROPIC_MODEL="glm-5.4"                  # Anthropic Messages 模型（智谱AI）
+
+# 1. 模型列表
+curl -s -o /dev/null -w "GET  /v1/models           -> %{http_code}\n" \
+  "$LITELLM_BASE/v1/models" \
+  -H "Authorization: Bearer $LITELLM_TOKEN"
+
+# 2. OpenAI Chat Completions
+curl -s -o /dev/null -w "POST /v1/chat/completions -> %{http_code}\n" \
+  "$LITELLM_BASE/v1/chat/completions" \
+  -H "Authorization: Bearer $LITELLM_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d "{\"model\":\"$OPENAI_MODEL\",\"messages\":[{\"role\":\"user\",\"content\":\"ok\"}],\"max_tokens\":8}"
+
+# 3. OpenAI Responses
+curl -s -o /dev/null -w "POST /v1/responses        -> %{http_code}\n" \
+  "$LITELLM_BASE/v1/responses" \
+  -H "Authorization: Bearer $LITELLM_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d "{\"model\":\"$RESPONSES_MODEL\",\"input\":\"ok\",\"stream\":false}"
+
+# 4. Anthropic Messages（标准协议需携带 anthropic-version 请求头）
+curl -s -o /dev/null -w "POST /v1/messages         -> %{http_code}\n" \
+  "$LITELLM_BASE/v1/messages" \
+  -H "x-api-key: $LITELLM_TOKEN" \
+  -H "anthropic-version: 2023-06-01" \
+  -H "Content-Type: application/json" \
+  -d "{\"model\":\"$ANTHROPIC_MODEL\",\"max_tokens\":8,\"messages\":[{\"role\":\"user\",\"content\":\"ok\"}]}"
+```
+
+> 若返回 `HTTP 200` 但客户端无输出，可去掉 `-o /dev/null` 检查响应体中是否包含正常文本内容。
+
+---
+
+## 6. 常见问题与报错排查
+
+| 报错现象 | 常见原因 | 处理方式 |
+| :--- | :--- | :--- |
+| `Invalid model name passed in model=...` | 请求的 `model` 未在 `config.yaml` 的 `model_list` 中定义，或改完 `config.yaml` 后未重启 | 核对 `config.yaml` 模型名拼写（区分大小写），并执行 `docker compose ... restart litellm` |
+| 上游返回 `404 Not Found` | `api_base` 路径拼接错误（如 Anthropic 多填了 `/v1`，或 OpenAI 漏了 `/v1`） | 核对 Anthropic 通道 `api_base` 为 `https://api.nonelinear.com.cn/anthropic`，OpenAI 通道为 `https://api.nonelinear.com.cn/v1` |
+| `400` 参数不兼容报错 | 未开启 `drop_params: true`，或客户端本身发送了上游不支持的非法参数取值 | 确认 `litellm_settings.drop_params: true` 已启用；若仍报错，在客户端侧修正或移除不兼容参数 |
+| `401 Unauthorized` | 混用了客户端 Virtual Key、管理员 `LITELLM_MASTER_KEY` 与上游非线智能 API Key | 区分客户端请求头使用的 `Virtual Key` 与 `.env` 中配置的上游 `NONELINEAR_API_KEY` |
+| 修改 `config.yaml` 后 UI 未同步更新 | `STORE_MODEL_IN_DB` 为 `"True"` 导致数据库旧配置优先，或仅改配置未重启 | 确认 `docker-compose.quickstart.yml` 中 `STORE_MODEL_IN_DB: "False"` 并重建/重启容器 |
+
+---
+
+## 7. 多渠道负载均衡与容灾自动切换
+
+在 LiteLLM 中，**同级负载均衡**与**主备纯容灾**通过配置方式区分：
+
+| 场景 | LiteLLM 配置方式 | 效果 |
+| :--- | :--- | :--- |
+| **同级负载均衡** | 多个条目使用**相同的 `model_name`**，通过 `weight` 分配比例（配合 `routing_strategy: simple-shuffle`） | 平时按权重比例分发流量，单渠道失败自动重试池内另一渠道 |
+| **主备纯容灾** | 主、备渠道使用**不同的 `model_name`**，在 `router_settings.fallbacks` 中绑定主 → 备关系 | 主渠道正常时 100% 走主渠道、副渠道不分流；主渠道故障或熔断时自动切至备渠道 |
+| **多活 + 兜底** | 主层多个渠道共用 `model_name` 按 `weight` 分流 + 兜底渠道用独立 `model_name` 配在 `fallbacks` | 主层按权重分流，主层全部失败后降级至兜底渠道 |
+
+### 7.1 主备容灾配置示例（非线智能主渠道 + DeepSeek 官方纯备份）
+
+在 `config.yaml` 的 `model_list` 中为备份渠道配置独立 `model_name: deepseek-flash`，并在 `router_settings` 中绑定 `fallbacks`：
+
+```yaml
+model_list:
+  # 主渠道：非线智能（正常时 100% 流量走此渠道）
+  - model_name: deepseek-v4.1-flash-1214
+    litellm_params:
+      model: openai/deepseek-v4.1-flash-1214
+      api_base: https://api.nonelinear.com.cn/v1
+      api_key: os.environ/NONELINEAR_API_KEY
+      rpm: 120
+      tpm: 200000
+    model_info:
+      id: nonelinear-deepseek-v4-1-flash-1214
+
+  # 副渠道/纯备份：DeepSeek 官方（主渠道正常时不参与分流）
+  - model_name: deepseek-flash
+    litellm_params:
+      model: openai/deepseek-flash          # 若官方接口需用 deepseek-chat，按实际 ID 调整
+      api_base: https://api.deepseek.com/v1
+      api_key: os.environ/DEEPSEEK_API_KEY
+      rpm: 120
+      tpm: 200000
+    model_info:
+      id: deepseek-official-deepseek-flash
+
+router_settings:
+  routing_strategy: simple-shuffle
+  num_retries: 3                            # 失败后重试次数
+  retry_after: 1                            # 重试间隔（秒）
+  timeout: 120
+  allowed_fails: 2                          # 连续失败 2 次触发熔断
+  cooldown_time: 60                         # 冷却 60 秒，期间自动绕开故障渠道
+  enable_pre_call_checks: true
+  fallbacks:
+    - {"deepseek-v4.1-flash-1214": ["deepseek-flash"]}
+```
+
+> 若需要改为**同级负载均衡**（例如 2:1 分流），只需把两条的 `model_name` 都设为 `deepseek-v4.1-flash-1214`，并在 `litellm_params` 下分别加上 `weight: 2` 和 `weight: 1` 即可。
+
+### 7.2 保存并验证切换
+
+1. **保存并重启**：修改 `config.yaml` 后执行 `docker compose -f docker-compose.quickstart.yml restart litellm`，在 UI **Router Settings → Fallbacks** 中可看到 `deepseek-v4.1-flash-1214 → deepseek-flash`。
+2. **模拟主渠道故障**：临时把 `deepseek-v4.1-flash-1214` 主渠道的 `api_base` 改为不可达地址（如 `http://127.0.0.1:59999/v1`）并重启容器。
+3. **验证自动切换**：
+   - 使用第 5 节的命令请求 `deepseek-v4.1-flash-1214`（加 `-i` 查看响应头），请求应自动切换至 `deepseek-flash` 并返回 `HTTP 200`；
+   - 连续失败达到 `allowed_fails: 2` 次后触发 60 秒冷却，冷却期内后续请求将直接绕过故障主渠道；
+   - 在 UI **Logs** 中可看到实际命中的 `model_id` 为 `deepseek-official-deepseek-flash`（`https://api.deepseek.com/v1`）。
+4. **恢复主渠道**：验证完毕后将主渠道 `api_base` 改回 `https://api.nonelinear.com.cn/v1` 并再次重启容器。
